@@ -8,7 +8,7 @@ The same set of listening walks can invite someone to explore a marsh or help th
 
 ## Install
 
-[Download the skill ZIP](https://github.com/smoothiebot/smoothie-design/releases/download/v3.0.0/smoothie-design-3.0.0.zip). Extract it and place the entire `smoothie-design` folder in the location for your agent. Keep the folder structure intact.
+[Download the skill ZIP](https://github.com/smoothiebot/smoothie-design/releases/download/v3.0.1/smoothie-design-3.0.1.zip). Extract it and place the entire `smoothie-design` folder in the location for your agent. Keep the folder structure intact.
 
 | Agent | Main file after installation |
 | --- | --- |

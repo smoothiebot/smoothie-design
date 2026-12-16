@@ -87,6 +87,32 @@ test('PowerPoint has native text and geometry, PDF has the requested pages and s
   assert.match(run('slides',[invalid,file('invalid.pptx')],false),/overflow|outside its bounds/)
 })
 
+test('The editable deck keeps embedded PNG and JPEG images as separate pictures',async()=>{
+  const slide=fixture('pictures.html',`<!doctype html><title>Two swatches</title>
+    <section data-slide style="background:white;width:960px;height:540px;display:flex">
+      <img data-pptx="image" width="240" height="120" alt="Blue">
+      <img data-pptx="image" width="240" height="120" alt="Orange">
+    </section>
+    <script>
+      const canvas=document.createElement('canvas')
+      canvas.width=48
+      canvas.height=24
+      const ctx=canvas.getContext('2d')
+      for(const [i,format] of ['png','jpeg'].entries()){
+        ctx.fillStyle=i?'orange':'blue'
+        ctx.fillRect(0,0,48,24)
+        document.images[i].src=canvas.toDataURL('image/'+format)
+      }
+    </script>`)
+  run('slides',[slide,file('pictures.pptx')])
+  const zip=await JSZip.loadAsync(readFileSync(file('pictures.pptx')),{checkCRC32:true})
+  const xml=await zip.file('ppt/slides/slide1.xml').async('string')
+  assert.equal((xml.match(/<p:pic>/g)||[]).length,2)
+  const media=zip.file(/^ppt\/media\/[^/]+$/)
+  const headers=await Promise.all(media.map(async item=>(await item.async('nodebuffer')).subarray(0,3).toString('hex')))
+  assert.deepEqual(headers.sort(),['89504e','ffd8ff'])
+})
+
 test('All five JSX modules render. Preview controls stay off the recording',async()=>{
   const bundle=await build({stdin:{resolveDir:process.cwd(),loader:'jsx',contents:`
     import * as React from 'react'

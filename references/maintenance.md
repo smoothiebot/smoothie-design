@@ -16,6 +16,8 @@ Following [OpenAI's prompting guidance](https://developers.openai.com/api/docs/g
 
 ## Regression checks
 
+Before release, install from the packaged lockfile with `npm ci --ignore-scripts`, then run `npm audit` and `npm test`. The scoped override keeps PptxGenJS 4.0.1 on a patched image-size version compatible with Node 20. When upgrading the exporter, check the resolved dependency with `npm ls image-size` and verify the PNG and JPEG export test before retiring the override.
+
 Run `npm test` after changing the verifier or creative guidance. The tests exercise the local examples, exports, negative controls, design search, comparison viewer, text visibility, contrast and isolated history. Keep tests independent of the user's real history. When changing the shape of `audit.json`, keep a reader for older reports or bump the schema and rerun both sides. Store any new history feature as a bounded category, test its privacy and document its limitations. See [research](research.md) for sources and how they informed the implementation.
 
 For a practical comparison, give two fresh sessions identical briefs, deliverables, assets and permissions, each with one version of the skill. Compare the actual results with the [same action plan](verification.md). Inspect them before reading either explanation. Preserve evidence of tradeoffs and avoid drawing a general style rule from a single run.
