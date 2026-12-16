@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090d17">
+<title>Blue Stair · Tonight’s running order</title>
+<style>
+  :root {
+    color-scheme:dark;
+    --ink:#090d17;
+    --text:#f1efe8;
+    --soft:#aab5cc;
+    --rule:#243044;
+    --blue:#8fafff;
+    --gold:#f4bd6c;
+    --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+    --gutter:clamp(1rem,4vw,2.5rem);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+    background:var(--ink);
+    color:var(--text);
+  }
+  * { box-sizing:border-box }
+  body, h1,h2,p,ol { margin:0; padding:0 }
+  body {
+    max-width:59rem;
+    container-type:inline-size;
+    margin:auto;
+    padding:max(env(safe-area-inset-top),.5rem) max(env(safe-area-inset-right),var(--gutter)) 0 max(env(safe-area-inset-left),var(--gutter));
+  }
+  .masthead, .line, .status, .brand, .controls,button { display:flex; align-items:center }
+  .masthead, .line { justify-content:space-between; gap:.75rem }
+  .masthead { min-height:clamp(4.25rem,11svh,6.5rem) }
+  .brand {
+    font:italic bold clamp(1.8rem,4.5vw,2.3rem)/1 Georgia,serif;
+    letter-spacing:-.06em;
+    word-spacing:.05em;
+    gap:.28em;
+  }
+  .brand svg { width:1.04em; height:1.04em; color:var(--blue) }
+  #clock { font:500 clamp(1.125rem,2.8vw,1.5rem)/1 var(--mono); letter-spacing:-.04em }
+  #clock small { font-size:.74em; color:var(--soft) }
+  .stage {
+    position:relative;
+    isolation:isolate;
+    background:#121f40;
+    border-radius:1rem;
+    overflow:clip;
+    padding:clamp(1.5rem,3.6vw,2.25rem);
+    min-height:clamp(12rem,28svh,16rem);
+    display:grid;
+    align-content:center;
+    gap:.85rem;
+  }
+  .status,.flag,.label,.unit {
+    font:600 .8125rem/1.3 var(--mono);
+    letter-spacing:.09em;
+    text-transform:uppercase;
+  }
+  .status { gap:.8em; color:#b5c8ee }
+  .status b { display:flex; align-items:center; gap:.52em; color:var(--gold) }
+  .status b::before { content:""; width:.58em; height:.58em; background:currentColor; border-radius:50% }
+  .status span { border-left:1px solid #546484; padding-left:.85em }
+  h1 {
+    font-size:clamp(2.5rem,7.5vw,4.125rem);
+    letter-spacing:-.048em;
+    line-height:1.05;
+    font-weight:670;
+    overflow-wrap:anywhere;
+  }
+  #time {
+    color:#cadbff;
+    font:500 clamp(1.625rem,3.8vw,2.075rem)/1.12 var(--mono);
+    letter-spacing:-.04em;
+  }
+  .unit { font-size:.57em; margin-left:.4em; letter-spacing:.03em }
+  .art { position:absolute; z-index:-1; bottom:0; right:0; width:44%; max-height:100%; pointer-events:none }
+  .tread { fill:#668fe9 }
+  .tread.called { fill:#3a5691 }
+  .tread.current { fill:var(--gold) }
+  .line { margin:clamp(1.5rem,4svh,2.4rem) 0 .82rem }
+  h2 { font-size:clamp(1.125rem,3vw,1.35rem); letter-spacing:-.03em; font-weight:620 }
+  .label { color:var(--soft); font-weight:500; font-size:.75rem; letter-spacing:.045em }
+  ol { list-style:none }
+  li {
+    display:grid;
+    align-items:center;
+    grid-template-columns:1rem 4.25rem minmax(0,1fr) auto;
+    gap:1.2rem;
+    font-size:clamp(1.125rem,2.8vw,1.26rem);
+    letter-spacing:-.02em;
+    min-height:clamp(3rem,7.1svh,4rem);
+    border-top:1px solid var(--rule);
+    padding:.55rem 1.25rem;
+    font-weight:500;
+    color:#dfe4ee;
+    overflow-wrap:anywhere;
+  }
+  li:last-child { border-bottom:1px solid var(--rule) }
+  li time { color:#bac7e0; font-family:var(--mono); font-size:.95em; letter-spacing:-.04em }
+  li::before { content:""; justify-self:center; width:.42rem; height:.42rem; border-radius:50%; border:1.5px solid #7484a3 }
+  li[aria-current] {
+    background:#1c2638;
+    color:var(--text);
+    font-weight:650;
+    border-color:transparent;
+    border-radius:.6rem;
+  }
+  li[aria-current] + li { border-top-color:transparent }
+  li[aria-current]::before {
+    border:0; width:.78rem; height:.9rem;
+    background:var(--gold);
+    border-radius:0; clip-path:polygon(0 0, 100% 50%, 0 100%);
+  }
+  li[aria-current] time,.flag { color:var(--gold) }
+  .flag { font-size:.75rem; letter-spacing:.06em }
+  li.done,li.done time { color:#97a4be }
+  li.done::before {
+    border:0; border-left:2px solid; border-bottom:2px solid;
+    border-radius:0;
+    transform:translateY(-.12rem) rotate(-45deg);
+    width:.68rem; height:.33rem;
+    color:var(--blue);
+  }
+  .controls {
+    position:sticky;
+    bottom:0;
+    background:var(--ink);
+    padding:clamp(1rem,3.5svh,2.15rem) 0 max(env(safe-area-inset-bottom),1.25rem);
+    gap:.85rem;
+  }
+  button {
+    cursor:pointer;
+    border:1px solid #4a5975;
+    color:var(--text);
+    background:#141d2e;
+    border-radius:.8rem;
+    line-height:1.2;
+    font-family:inherit;
+    font-weight:640;
+    font-size:1.125rem;
+    letter-spacing:-.01em;
+    min-height:clamp(3.5rem,7.7svh,4.25rem);
+    justify-content:center;
+    padding:.8rem 1rem;
+    gap:.7rem;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #undo { flex:1 }
+  #advance { flex:2.1; background:var(--blue); color:#081732; border-color:transparent }
+  button svg { width:1.25em; height:1.25em; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+  button:disabled { opacity:.52; cursor:default }
+  button:focus-visible { outline:3px solid var(--gold); outline-offset:3px }
+  @media(hover:hover) { button:enabled:hover { filter:brightness(1.10) } }
+  button:enabled:active { filter:brightness(.82) }
+  @media (max-width:40rem) {
+    .stage { padding:1.3rem; min-height:clamp(10rem,24svh,13rem); gap:.8rem }
+    h1 { font-size:clamp(1.75rem,8.55vw,3.45rem) }
+    .art { width:46% }
+    .status { font-size:.75rem }
+    .line { margin-bottom:.8rem }
+    .label { font-size:.6875rem }
+    .flag { font-size:.6875rem }
+    li { grid-template-columns:.85rem 3.35rem minmax(0,1fr) auto; gap:.8rem; padding:.55rem .85rem; min-height:clamp(3.25rem,7.5svh,4rem) }
+    button { padding:.75rem; font-size:1.0625rem; gap:.5rem }
+    .controls { gap:.625rem }
+    #advance { flex:2 }
+  }
+  @media (max-width:23.5rem) {
+    .stage { padding:1rem }
+    .status { font-size:.69rem }
+    li { padding:.55rem .6rem; font-size:1rem; gap:.6rem; grid-template-columns:.8rem 2.9rem minmax(0,1fr) auto }
+    .line { gap:.4rem }
+    h2 { font-size:1.04rem }
+    .label,.flag { font-size:.63rem }
+    button { font-size:1rem; padding:.65rem; gap:.35rem }
+  }
+  @media (max-height:44rem) {
+    .masthead { min-height:3.65rem }
+    .stage { min-height:8rem; gap:.5rem; padding-block:1.1rem }
+    .line { margin:1.2rem 0 .65rem }
+    li { min-height:2.8rem }
+    .controls { padding-block:.9rem max(env(safe-area-inset-bottom),1rem) }
+  }
+  @media (max-width:19rem) {
+    :root { --gutter:.5rem }
+  }
+  @container (max-width:17.75rem) {
+    .masthead,.line { flex-wrap:wrap; gap:.45rem }
+    .masthead { padding-block:.8rem }
+    .brand { font-size:1.5rem }
+    .stage { padding:1rem }
+    .status span { padding:0; border:0 }
+    .stage .status { font-size:.75rem }
+    .controls { align-items:stretch }
+    #undo { flex:0 0 auto }
+    #advance { flex:1; min-width:0 }
+    .controls button { font-size:1rem; padding:.55rem .375rem }
+    main li { grid-template-columns:.85rem minmax(0,1fr); column-gap:.7rem; row-gap:.2rem; padding:.55rem; font-size:1rem }
+    li span { grid-column:2 }
+    .flag:empty { display:none }
+    .art { display:none }
+    .status { flex-wrap:wrap }
+    button svg { display:none }
+    button { overflow-wrap:anywhere }
+  }
+  @container (max-width:9.5rem) {
+    .controls { flex-direction:column; position:static }
+    .brand { font-size:1.35rem }
+  }
+  @media (max-height:23rem) { .controls { position:static } }
+  @media (max-height:32rem) {
+    @container (min-width:40rem) {
+      main { display:grid; grid-template-columns:1fr 1fr; gap:0 1.25rem }
+      .stage { padding:1rem; min-height:10rem }
+      h1 { font-size:2rem }
+      .art { width:40% }
+      .controls { position:static; gap:.625rem; padding:.75rem 0 max(.75rem,env(safe-area-inset-bottom)) }
+      .controls button { padding:.6rem; font-size:1rem; gap:.45rem }
+      .order { grid-column:2; grid-row:1/3 }
+      .line { margin:.1rem 0 .6rem }
+      h2 { font-size:1.125rem }
+      .label,.flag { font-size:.6875rem }
+      li { grid-template-columns:.85rem 3.2rem minmax(0,1fr) auto; gap:.625rem; padding:.45rem .75rem; font-size:1rem }
+    }
+  }
+  @media (forced-colors:active) {
+    li[aria-current] { outline:1px solid Highlight }
+    .art { display:none }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">
+      <path d="M2 31h8v-7h8v-7h8v-7h8v-7h4v35H2Z"/>
+      <path fill="#090d17" d="M13 38v-8h4v8zm8 0V23h4v15zm8 0V16h4v22z"/>
+    </svg>
+    Blue Stair
+  </div>
+  <time id="clock"></time>
+</header>
+<main>
+  <section class="stage" aria-label="Cue desk">
+    <div class="status" id="status"><b>Standby</b><span>Cue 01 / 05</span></div>
+    <h1 id="cue">House dim</h1>
+    <p id="time">8:00<span class="unit">PM</span></p>
+    <svg class="art" viewBox="0 0 360 240" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <defs>
+        <path id="bass" d="M0-74c-23 0-33 12-31 29 1 12 12 18 8 29-5 13-20 23-20 45 0 19 13 29 43 29s43-10 43-29c0-22-15-32-20-45-4-11 7-17 8-29 2-17-8-29-31-29"/>
+        <path id="f" d="M-13-14c-3-3-6-1-6 5 0 7 7 13 5 20-1 4-4 4-6 2"/>
+      </defs>
+      <circle cx="256" cy="108" r="96" fill="#25447f"/>
+      <circle cx="256" cy="108" r="79" fill="#3059aa"/>
+      <circle cx="256" cy="108" r="62" fill="#557fdb"/>
+      <g transform="translate(253 109) rotate(16) scale(.74)">
+        <use href="#bass" x="-6" fill="#101b34"/>
+        <use href="#bass" fill="#b8ceff"/>
+        <path d="M0-74c48 6 5 52 22 70C49 24 38 56 0 58 30 58 43 48 43 29c0-22-15-32-20-45-4-11 7-17 8-29 2-17-8-29-31-29" fill="#6084d5"/>
+        <path d="M-3-123h6L6-10H-6Z M-7 18H7L2 58h-4Z" fill="#101b34"/>
+        <path d="M-9-4v3h18v-3z" fill="#101b34"/>
+        <g fill="none" stroke="#101b34" stroke-width="2.75" stroke-linecap="round">
+          <use href="#f"/>
+          <use href="#f" transform="scale(-1 1)"/>
+          <path d="M0 58v13 M-6-116h12 M-6-109h12"/>
+        </g>
+        <path d="M-2-122v148M2-122v148" fill="none" stroke="#f4e7c7" stroke-width=".85"/>
+        <circle cy="-123" r="6" fill="#afc9ff"/>
+        <circle cy="-123" r="2.5" fill="#101b34"/>
+      </g>
+      <path d="M0 222h72v-21h72v-21h72v-21h72v-21h72v102H0z" fill="#0c1630"/>
+      <path class="tread current" d="M0 222h72v6H0z"/>
+      <path class="tread" d="M72 201h72v6H72z"/>
+      <path class="tread" d="M144 180h72v6h-72z"/>
+      <path class="tread" d="M216 159h72v6h-72z"/>
+      <path class="tread" d="M288 138h72v6h-72z"/>
+    </svg>
+  </section>
+  <section class="order" aria-labelledby="order">
+  <div class="line">
+    <h2 id="order">Tonight’s running order</h2>
+    <span class="label">All times PM</span>
+  </div>
+  <ol aria-labelledby="order" role="list">
+    <li aria-current="step"><time datetime="20:00">8:00</time><span>House dim</span><span class="flag">Standby</span></li>
+    <li><time datetime="20:02">8:02</time><span>Trio entrance</span><span class="flag"></span></li>
+    <li><time datetime="20:40">8:40</time><span>Interval</span><span class="flag"></span></li>
+    <li><time datetime="21:00">9:00</time><span>Second set</span><span class="flag"></span></li>
+    <li><time datetime="21:45">9:45</time><span>House up</span><span class="flag"></span></li>
+  </ol>
+  </section>
+  <div class="controls">
+    <button id="undo" type="button" aria-keyshortcuts="Control+z Meta+z" disabled>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4 3.5 9.5 9 15 M4 9.5h11a5.25 5.25 0 0 1 0 10.5h-3"/></svg>
+      Undo
+    </button>
+    <button id="advance" type="button">
+      <span>Advance cue</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+    </button>
+  </div>
+  <p role="status" aria-atomic="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+</main>
+<script>
+  const rows = [...document.querySelectorAll('li')];
+  const treads = document.querySelectorAll('.tread');
+  const cue = document.querySelector('#cue');
+  const time = document.querySelector('#time');
+  const statusLine = document.querySelector('#status');
+  const undo = document.querySelector('#undo');
+  const advance = document.querySelector('#advance');
+  const announce = document.querySelector('[role=status]');
+  const clock = document.querySelector('#clock');
+  const two = n => String(n).padStart(2,'0');
+  const key = 'blue-stair.tonight.v1';
+  let current = 0;
+
+  // Restore an accidental refresh in this tab. Keep working if file storage is blocked.
+  try {
+    const saved = Number(sessionStorage.getItem(key));
+    if (Number.isInteger(saved) && saved >= 0 && saved <= rows.length) current = saved;
+  } catch {}
+
+  function render() {
+    const done = current === rows.length;
+    const number = two(Math.min(current + 1, rows.length));
+    statusLine.firstElementChild.textContent = done ? 'Complete' : 'Standby';
+    statusLine.lastElementChild.textContent = 'Cue ' + number + ' / ' + two(rows.length);
+    const row = rows[done ? current - 1 : current];
+    cue.textContent = row.children[1].textContent;
+    time.firstChild.nodeValue = row.firstElementChild.textContent;
+    rows.forEach((item,i) => {
+      item.classList.toggle('done', i < current);
+      item.lastElementChild.textContent = i === current ? 'Standby' : '';
+      if (i === current) item.setAttribute('aria-current','step');
+      else item.removeAttribute('aria-current');
+      if (i < current) item.setAttribute('aria-label',item.innerText + ', called');
+      else item.removeAttribute('aria-label');
+      treads[i].classList.toggle('current',i === current);
+      treads[i].classList.toggle('called',i < current);
+    });
+    advance.firstElementChild.textContent = done ? 'Show complete' : current === rows.length - 1 ? 'Finish show' : 'Advance cue';
+    advance.lastElementChild.style.display = done ? 'none' : '';
+    undo.disabled = current === 0;
+    advance.disabled = done;
+  }
+  function move(delta) {
+    const next = current + delta;
+    if (next < 0 || next > rows.length) return;
+    current = next;
+    try { sessionStorage.setItem(key,String(current)); } catch {}
+    render();
+    announce.textContent = (delta < 0 ? 'Undone. ' : '') +
+      (current === rows.length ? 'Show complete.' :
+        'Standby. Cue ' + (current + 1) + '. ' + cue.textContent + ', ' + time.textContent);
+  }
+  advance.addEventListener('click',() => move(1));
+  undo.addEventListener('click',() => move(-1));
+  document.addEventListener('keydown',e => {
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target instanceof HTMLButtonElement) e.preventDefault();
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (!e.repeat) move(-1);
+    }
+  });
+  function tick() {
+    const now = new Date();
+    const h = now.getHours();
+    const m = two(now.getMinutes());
+    const s = two(now.getSeconds());
+    clock.dateTime = two(h) + ':' + m + ':' + s;
+    clock.innerHTML = (h % 12 || 12) + ':' + m + ':' + s + '<small> ' + (h < 12 ? 'AM' : 'PM') + '</small>';
+  }
+  render();
+  tick();
+  setInterval(tick,1000);
+</script>
+</body>
+</html>

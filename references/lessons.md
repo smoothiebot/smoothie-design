@@ -1,0 +1,15 @@
+# Project lessons
+
+Keep transferable observations here. Use a short heading with the situation, what changed, evidence and the limits of the finding. Omit private names, data and client material.
+
+## A valid video can still lose a layer
+
+In the orbital drawing sample, both encodings matched duration and frame counts. The moving pen was visible, but its trail disappeared. The SVG strokes were children of a path, which cannot display nested strokes. Moving them into a group restored the curve. Inspecting decoded frames around the cycle revealed the problem and confirmed the repair. This check covers visible strokes in this scene. Other animations need checks for their own important states.
+
+## Verify the consequence of a control
+
+In a local save-and-reload trial, an early return broke the save action while leaving the controls and labels intact. Checking the saved count caught it immediately. Checking after reload distinguished durable storage from a cosmetic toggle. Text in a hidden child once satisfied a substring check, so test rendered text in the relevant region. Use a value or attribute assertion when the actual state lives there. Use disposable data for mutations.
+
+## A shared idea can make sense
+
+Two independent designs for the same physical inventory both put the objects in a horizontal row. The hierarchy differed. One led with the material, the other with the location code. Choose the primary label by watching how someone finds an item. When an unrelated task repeats the row, test a change to the reading order or decision first. Changing the accent color alone will leave the layout intact.

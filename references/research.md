@@ -1,0 +1,12 @@
+# Research behind the decisions
+
+These notes describe external evidence and its limits. The skill works offline. No project is sent to a research provider by the design tools.
+
+- [Wadinambiarachchi and colleagues, CHI 2024](https://arxiv.org/html/2403.11164v1) studied fixation in a visual ideation experiment. Participants using AI images in that setting leaned more on the initial example. This motivates starting with the subject and checking repeated choices later. The experiment does not establish that a history log or a particular style improves websites.
+- [US Web Design System typography](https://designsystem.digital.gov/components/typography/) relates line length to line height and reading context. The long-paragraph advisory invites a reading test. It has no authority over a poem, a poster or a short label.
+- [Government Digital Service design critiques](https://designnotes.blog.gov.uk/2017/11/27/using-design-crits-to-improve-collaboration/) recommends stating the context, showing work and seeking focused feedback. The fresh-view exercise adds an initial read to distinguish what the work communicates from what its maker explains.
+- [Financial Times Visual Vocabulary](https://ft-interactive.github.io/visual-vocabulary/) organizes chart choices around the relationship the reader needs to see. Use the data question before considering a visual device.
+- [Design Tokens Community Group format](https://www.designtokens.org/tr/2025.10/format/) distinguishes typed values, groups and references. The local observer collects evidence about usage. Its report does not reconstruct a source token graph or claim conformance to that format.
+- [W3C contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [technique G18](https://www.w3.org/WAI/WCAG22/Techniques/general/G18) inform the contrast thresholds and sampling around text. The local method masks glyphs to read what lies behind them. Keep complex compositing and moving imagery under visual review.
+- [Playwright user-facing tests](https://playwright.dev/docs/best-practices) and [accessibility snapshots](https://playwright.dev/docs/aria-snapshots) inform paired inventory and behavior checks. A structure can remain unchanged when its action stops working.
+- [Hallmark](https://github.com/Nutlope/hallmark) provided comparison points for repeated styles, responsive coverage and preservation checks. Smoothie uses its own implementations. No Hallmark code, theme assets or runtime are required.

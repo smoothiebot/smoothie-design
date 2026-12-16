@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit study</title>
+<style>
+html,body{margin:0;height:100%;background:#17132c}
+svg{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<svg viewBox="-320 -180 640 360" role="img" aria-label="Two arms trace a continuous five-petal curve inside a calibrated circle">
+<g id="dial" stroke="#968ba9" stroke-width="1"></g>
+<circle r="139" fill="none" stroke="#968ba9" stroke-width="0.6"/>
+<g id="trail" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path id="arms" fill="none" stroke="#efdbca" stroke-width="1.5"/>
+<circle r="4" fill="#efdbca"/>
+<circle id="joint" r="6" fill="#17132c" stroke="#efdbca" stroke-width="2"/>
+<circle id="pen" r="7" fill="#ffbf50"/>
+</svg>
+<script>
+const byId=id=>document.getElementById(id)
+const tau=Math.PI*2
+const xy=(r,a)=>[r*Math.cos(a),r*Math.sin(a)]
+const point=a=>xy(79,a).map((v,i)=>v+xy(48,-4*a)[i])
+const set=(id,[x,y])=>{byId(id).setAttribute('cx',x);byId(id).setAttribute('cy',y)}
+const dial=byId('dial')
+for(let i=0;i<100;i++) {
+  const tick=document.createElementNS(dial.namespaceURI,'path')
+  tick.setAttribute('d','M'+xy(144,tau*i/100)+' L'+xy(i%5?147:154,tau*i/100))
+  dial.append(tick)
+}
+const strokes=[]
+for(let i=0;i<112;i++){
+  const path=document.createElementNS(dial.namespaceURI,'path')
+  path.setAttribute('stroke',i<22?'#ffbf50':'#ec78af')
+  path.setAttribute('stroke-width',6-4*i/112)
+  path.setAttribute('opacity',1-.94*i/112)
+  byId('trail').append(path)
+  strokes.push(path)
+}
+window.__seek=seconds=>{
+  const a=tau*seconds/4-Math.PI/2
+  const joint=xy(79,a),pen=point(a)
+  byId('arms').setAttribute('d','M0,0 L'+joint+' L'+pen)
+  set('joint',joint)
+  set('pen',pen)
+  strokes.forEach((path,i)=>{
+    const angle=a-tau*i/112
+    path.setAttribute('d','M'+point(angle)+' L'+point(angle-tau/224)+' L'+point(angle-tau/112))
+  })
+}
+window.__seek(0)
+if(!window.__recording && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const start=performance.now()
+ requestAnimationFrame(function tick(t){window.__seek((t-start)/1000);requestAnimationFrame(tick)})
+}
+</script>
+</body>
+</html>

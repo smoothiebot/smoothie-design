@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neighborhood Seed Exchange | Packet count</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#e8e8df;color:#113e31;font:16px/1.35 system-ui,sans-serif}
+main{max-width:1188px;margin:auto}
+form{display:flex;gap:14px;align-items:end;flex-wrap:wrap;padding:16px 20px;background:#fffef8;margin:0 0 18px;border-top:3px solid #143e32}
+label{font-size:14px;font-weight:600;flex:1 0 92px}
+input,button{font:inherit;color:inherit;padding:.45em .7em;border:1px solid;border-radius:3px;background:transparent}
+button{cursor:pointer;font-weight:600}
+button:hover{background:#e6eee8}
+button.print{background:#133f30;color:white}
+button.print:hover{background:#1d5d46}
+input{display:block;margin-top:4px;width:100%;font-size:16px}
+input:invalid{border-color:#b52209;background:#ffede8}
+#sheet{box-shadow:0 2px 12px #172a1b20}
+#sheet svg{display:block;width:100%;height:auto}
+details{margin-top:20px}summary{cursor:pointer;font-weight:600}p{max-width:65ch}table{text-align:left;border-collapse:collapse}td,th{padding:.4em 1.5em .4em 0;border-bottom:1px solid #9daea3}
+@page{size:A4 landscape;margin:0}
+@media print{body{margin:0;padding:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+form,details{display:none}main{max-width:none}#sheet{box-shadow:none}#sheet svg{width:297mm;height:210mm}}
+</style></head>
+<body><main>
+<form aria-label="Edit the number of seed packets left" autocomplete="off">
+<label>Bee balm<input required type="number" min="0" max="9999" value="4"></label>
+<label>Lupine<input required type="number" min="0" max="9999" value="9"></label>
+<label>Milkweed<input required type="number" min="0" max="9999" value="21"></label>
+<label>Calendula<input required type="number" min="0" max="9999" value="36"></label>
+<button type="button" id="save">Save edited HTML</button>
+<button type="button" id="vector">Save SVG</button>
+<button class="print">Print / PDF</button>
+</form>
+<div id="sheet" aria-live="polite"></div>
+<details><summary>Stock table and printing notes</summary>
+<table><thead><tr><th scope="col">Variety</th><th scope="col">Packets left</th></tr></thead><tbody></tbody></table>
+<p>Change the four counts to update the order and recommendation. Save edited HTML to keep the new counts or save an SVG for a vector editor. To print, select A4 landscape at 100% with browser headers and footers off.</p>
+<p>The lowest count comes first. Matching low counts share priority. For counts above 40, the chart uses proportional bars so the numbers stay legible.</p>
+</details></main>
+<script>
+'use strict';
+const get=selector=>document.querySelector(selector);
+const ink='#153e32', red='#bc361f', paper='#fffaf0';
+const condensed='Impact, Haettenschweiler, Arial Narrow, sans-serif';
+const serif='Superclarendon, Rockwell, Georgia, serif';
+const mono='Courier New, Courier, monospace';
+const form=get('form'), inputs=[...form.querySelectorAll('input')];
+function path(d,c=ink){return '<path fill="'+c+'" d="'+d+'"/>'}
+function line(d,w,c=ink){return '<path stroke="'+c+'" stroke-width="'+w+'" fill="none" d="'+d+'"/>'}
+function group(t,body,att=''){return '<g transform="'+t+'" '+att+'>'+body+'</g>'}
+function label(t,x,y,size,font,color=ink,weight=700,attrs=''){
+ return '<text x="'+x+'" y="'+y+'" font-family="'+font+'" font-weight="'+weight+'" font-size="'+size+'" fill="'+color+'" '+attrs+'>'+t+'</text>';
+}
+const fit=width=>'textLength="'+width+'" lengthAdjust="spacingAndGlyphs"';
+const cap=(s,x,y,w,c=ink)=>label(s,x,y,19,mono,c,700,'letter-spacing="1.5" '+fit(w));
+function noise(seed){return (n=1)=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296*n}}
+// A hand-cut rule with a small amount of variation at each edge.
+function rule(x,y,w,h,c=ink){
+ const roll=noise(x+y);
+ let d='M'+x+' '+y;
+ for(let i=9;i<w;i+=9)d+='L'+(x+i)+' '+(y+roll(.95)-.5).toFixed(1);
+ d+='L'+(x+w)+' '+y+'l-.65 '+h;
+ for(let i=w-9;i>0;i-=9)d+='L'+(x+i)+' '+(y+h+roll(.95)-.5).toFixed(1);
+ return path(d+'L'+(x+.4)+' '+(y+h)+'Z',c);
+}
+// Serrated leaves with carved veins.
+function leaf(x,y,angle,length,width){
+ let art=path('M0 0Q15 -19 42 -24l-2 3 16 -4 -2 3 16 -1 -3 3 13 1 -4 2 Q94 -8 111 -8 Q90 1 79 9l1 2 -14 2 2 2 -13 2 2 2 -17 -1 2 2 Q20 21 0 0Z');
+ art+=path('M2 0Q32 -7 97 -8 Q43 -5 10 3Z M19 -2L38 -19 24 -2 M33 -3L55 -20 38 -4 M49 -6L71 -18 54 -6 M20 0L36 15 25 -1 M38 -2L55 13 43 -3 M57 -5L72 8 62 -5',paper);
+ return group('translate('+x+' '+y+') rotate('+angle+') scale('+length/111+' '+width/45+')',art);
+}
+function blossom(x,y,theta,scale){
+ const roll=noise(x+36);
+ let out='';
+ for(let i=0;i<22;i++){
+   const a=-86+i*8.3+roll(6);
+   let petal=path('M-3 -7 Q-1 -33 -8 -53 L-11 -52 -10 -61 Q-13 -69 -12 -78 Q-3 -69 -2 -53 L2 -59 Q-1 -47 3 -32 L7 -7Z',red);
+   petal+=line('M-8 -63Q-8 -77 -4 -83',1.6,red)+path('M-5 -82q0 -6 4 -4l-1 5Z',red);
+   out+=group('rotate('+a+') scale('+(0.84+roll(.4))+')',petal)
+ }
+ out+=path('M-54 -15Q-17 -65 41 -26L55 -9 16 8 -25 5Z',red)
+ for(let i=0;i<16;i++){
+   let a=-92+i*12+roll(5),len=.68+roll(.45);
+   out+=group('rotate('+a+') scale(1 '+len+')',path('M-5 1L-1 -31 -3 -41 1 -50 4 -31 6 -6Z',red)+path('M-4 -13Q-6 -30 0 -44L-2 -28Z',paper))
+ }
+ out+=path('M-5 14Q-32 12 -53 -8Q-34 -6 -21 0L-34 -19 -10 -6 -13 -20 4 -8 21 -22 14 -6 41 -19 30 -5 57 -10Q32 1 22 12Z')
+ out+=path('M-34 -5L-15 4 -23 2 M-15 -7L-2 3 -6 2 M7 7L21 -5 13 5 M20 7L40 -4 27 5',paper)
+ return group('translate('+x+' '+y+') rotate('+theta+') scale('+scale+')',out);
+}
+function flowers(){
+ let out=path('M944 308 Q1017 227 1010 129L1020 128 Q1022 237 954 309Z M984 262Q965 199 888 178L890 173 Q948 185 983 242Z');
+ out+=leaf(980,265,-143,121,46)+leaf(981,268,-29,173,58);
+ out+=leaf(1004,211,-130,84,36)+leaf(1004,208,-18,123,42);
+ out+=leaf(956,300,-164,118,44)+leaf(952,300,-7,134,40);
+ out+=leaf(917,189,-176,83,28)+leaf(914,190,-64,58,25);
+ out+=blossom(1016,140,12,1.02)+blossom(898,183,-37,.67);
+ return '<g id="bee-balm-woodcut" aria-hidden="true">'+out+'</g>'
+}
+function packet(x,y,idx,c,s=1){
+ let shape=path('M0 1L16 0 16.4 26 0 26.7Z',c);
+ shape+=path('M.7 4.2L15.4 3.9 15.5 5.1 1.1 5.9Z M4 18Q2.7 12 11.6 9Q14.7 18 5.8 19.6L9 14Z',paper);
+ return group('translate('+x+' '+y+') scale('+s+') rotate('+[-2,1,-1,3,-2,2,0][idx%7]+' 8 13)',shape,'class="packet"');
+}
+function typeset(){
+ if(!form.checkValidity())return;
+ const rows=inputs.map(el=>({name:el.parentNode.textContent,qty:el.valueAsNumber})).sort((a,b)=>a.qty-b.qty);
+ const total=rows.reduce((sum,row)=>sum+row.qty,0);
+ const low=rows[0].qty,high=rows[3].qty,ties=rows.filter(d=>d.qty===low).length;
+ const title=ties===1?'Restock '+rows[0].name.toLowerCase()+' first':ties===4?'All counts are equal':'Restock the tied varieties first';
+ let sub=low===0?'Out of stock.':low===1?'Only 1 packet left.':low+' packets left.';
+ if(ties===1&&rows[1].qty!==rows[2].qty)sub+=' '+rows[1].name+' is next with '+rows[1].qty+'.';
+ if(ties>1)sub=ties===4?low+' '+(low===1?'packet':'packets')+' left of each variety.':rows.slice(0,ties).map(d=>d.name).join(' + ')+' have '+low+' left each.';
+ let a='<title>'+title+'</title><desc>'+sub+' Hand count of '+total+' packets. '+rows.map(d=>d.name+' '+d.qty).join(', ')+'.</desc>';
+ a+='<rect width="1188" height="840" fill="'+paper+'"/>';
+ a+=label('NEIGHBORHOOD SEED EXCHANGE',54,77,23,mono,ink,700,'letter-spacing="2" '+fit(420))+rule(496,65,310,5);
+ a+='<g id="restock-priority">';
+ if(ties===1){
+  const name=rows[0].name.toUpperCase();
+  const band=name==='CALENDULA'||name==='MILKWEED'?282:name==='LUPINE'?222:264;
+  a+=label('RESTOCK',51,200,107,condensed,ink,400,fit(262))+label(name,336,200,107,condensed,red,400,fit(band))+label('FIRST',358+band,200,107,condensed,ink,400,fit(170));
+ }else a+=label(title.toUpperCase(),51,200,102,condensed,ink,400,fit(745));
+ a+=label(sub,53,263,30,serif,ink,700,fit(Math.min(sub.length*15.5,755)))+'</g>';
+ a+=flowers()+rule(54,308,1080,5);
+ a+=cap('VARIETY',54,356,101)+cap('LEFT',302,356,56);
+ if(high<=40)a+=packet(403,335,0,ink,.91)+cap('= 1 PACKET',431,356,133);
+ else a+=cap('PACKETS REMAINING',403,356,220);
+ a+=label('HAND COUNT / '+total+' '+(total===1?'PACKET':'PACKETS'),1134,356,19,mono,ink,700,'letter-spacing="1.2" text-anchor="end"');
+ a+=rule(54,376,1080,2);
+ rows.forEach(({name,qty},i)=>{
+  const y=429+i*102,c=qty===low&&ties<4?red:ink;
+  const len={'Bee balm':190,'Lupine':148,'Milkweed':205,'Calendula':211}[name];
+  a+='<g id="'+name.toLowerCase().replace(' ','-')+'">';
+  a+=label(name,53,y+13,37,serif,c,700,fit(len));
+  a+=label(qty,358,y+23,qty>999?43:58,condensed,c,400,'text-anchor="end" '+(qty>=100?fit(80):''));
+  a+='<g aria-hidden="true" class="marks">';
+  if(high<=40){
+   const dx=Math.min(20,(1134-403-16)/(Math.max(2,high)-1));
+   for(let j=0;j<qty;j++)a+=packet(403+j*dx,y-15+[1,0,-.5,1,-1][j%5],j+i*3,c,Math.min(1,dx/20));
+  }else if(qty)a+=path('M403 '+(y-15)+'h'+(730*qty/high)+'v30H403Z',c);
+  a+='</g></g>';
+  a+=rule(54,y+49,1080,i===3?5:1.7);
+ });
+ get('#sheet').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1188 840" role="img" xml:lang="en">'+a+'</svg>';
+ get('tbody').innerHTML=rows.map(d=>'<tr><th scope="row">'+d.name+'</th><td>'+d.qty+'</td></tr>').join('');
+}
+function download(text,mime,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+form.addEventListener('input',typeset);
+form.addEventListener('submit',event=>{event.preventDefault();window.print()});
+get('#vector').onclick=()=>{if(form.reportValidity())download(new XMLSerializer().serializeToString(get('svg')),'image/svg+xml','seed-exchange.svg')};
+get('#save').onclick=()=>{
+ if(!form.reportValidity())return;
+ const doc=document.documentElement.cloneNode(true);
+ doc.querySelectorAll('input').forEach((el,i)=>el.setAttribute('value',inputs[i].valueAsNumber));
+ doc.querySelector('#sheet').replaceChildren();doc.querySelector('tbody').replaceChildren();
+ download('<!doctype html>\n'+doc.outerHTML,'text/html','seed-exchange.html');
+};
+typeset();
+</script></body></html>
