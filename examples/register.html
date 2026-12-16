@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two inks, one impression</title>
+<style>
+html,body{margin:0;height:100%;background:#f6efdc;color:#17253a}
+body{display:grid;place-items:center}
+svg{display:block;width:100%;height:100dvh;max-width:177.7778vh;overflow:visible}
+.ink{mix-blend-mode:multiply}
+text{fill:currentColor;font-family:Arial,sans-serif}
+#mark{fill:none;stroke:currentColor;stroke-width:3}
+#controls{position:fixed;bottom:12px;right:12px;display:flex;gap:10px;align-items:center}
+button{font:600 16px Arial,sans-serif;background:#14213a;color:white;border:0;border-radius:30px;min-width:98px;min-height:44px;cursor:pointer}
+button:focus-visible{outline:3px solid #ab1852;outline-offset:3px}
+#clarify{display:none}
+@media(max-aspect-ratio:1/1){#controls{right:auto;bottom:8vh}}
+@media(max-aspect-ratio:4/5) and (max-width:660px) and (min-height:468px){
+  body:has(#controls) #caption,body:has(#controls) #step{visibility:hidden}
+  #clarify{display:block;position:fixed;top:calc(50% + 22vw);left:5.83vw;right:5.83vw;
+    font:700 clamp(16px,4.55vw,23px)/1.3 Arial,sans-serif}
+}
+</style>
+<svg role="img" viewBox="0 0 960 540" aria-label="A red printing plate slides toward a stationary blue plate. When their crosses meet the lettering becomes sharp.">
+  <defs>
+    <g id="mark"><circle r="17"/><path d="M-25 0H25M0 -25V25"/></g>
+    <g id="plate" fill="currentColor" fill-rule="evenodd">
+      <use href="#mark" x="100" y="140"/><use href="#mark" x="859" y="385"/>
+      <use href="#mark" x="100" y="385"/><use href="#mark" x="859" y="140"/>
+      <!-- Bespoke block letters. The counters make misregistration visible. -->
+      <path d="M165 140H262C395 140 395 385 262 385H165ZM231 198V327H248C300 327 300 198 248 198Z"/>
+      <path d="M372 140H441V287C441 338 502 338 502 287V140H571V289C571 426 372 426 372 289Z"/>
+      <path d="M694 133C839 133 839 392 694 392C550 392 550 133 694 133ZM694 197C643 197 643 328 694 328C745 328 745 197 694 197Z"/>
+    </g>
+  </defs>
+  <path stroke="currentColor" stroke-width="2" d="M56 76H904M56 450H904"/>
+  <text x="56" y="57" font-size="25" font-weight="700">Two inks, one impression</text>
+  <text x="904" y="57" text-anchor="end" font-size="21">Pressroom   /   01</text>
+  <use href="#plate" class="ink" color="#0796d0"/>
+  <use href="#plate" id="moving" class="ink" color="#ed2056"/>
+  <g id="targets" fill="none" stroke="#2a3446" stroke-width="2">
+    <circle cx="100" cy="140" r="45"/><circle cx="859" cy="385" r="45"/>
+  </g>
+  <text id="caption" x="56" y="502" font-size="26" font-weight="700"></text>
+  <text id="step" x="904" y="502" text-anchor="end" font-size="24"></text>
+</svg>
+<script>
+const cues=window.__cues||[
+  {id:'proof',at:0},{id:'guide',at:.75},{id:'align',at:1.5},{id:'inspect',at:2.75}
+]
+const marks=Object.fromEntries(cues.map(c=>[c.id,c.at]))
+if(!['proof','guide','align','inspect'].every((id,i)=>cues[i]?.id===id)||cues.length!==4)
+  throw Error('Expected proof, guide, align and inspect cues in order')
+const phrases=['The red plate sits high.','Watch the registration marks.','Bring the crosses together.','Both plates line up.']
+const ease=x=>x*x*(3-2*x)
+const moving=document.querySelector('#moving'),targets=document.querySelector('#targets')
+const caption=document.querySelector('#caption'),step=document.querySelector('#step')
+function draw(time){
+  const index=Math.max(0,cues.findLastIndex(c=>time>=c.at))
+  const progress=Math.max(0,Math.min(1,(time-marks.align)/((marks.inspect-marks.align)*.82)))
+  const offset=1-ease(progress)
+  moving.setAttribute('transform','translate('+(27*offset)+' '+(-21*offset)+')')
+  targets.setAttribute('opacity',index===1?1:index===2?offset:0)
+  caption.textContent=phrases[index]
+  step.textContent=(index+1)+' / 4'
+  document.documentElement.dataset.cue=cues[index].id
+  if(mobile)mobile.textContent=phrases[index]
+}
+let mobile
+window.__usesCues=true
+window.__seek=draw
+draw(0)
+if(!window.__recording&&!window.__seekRender){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const controls=document.createElement('div')
+  controls.id='controls'
+  const button=document.createElement('button')
+  controls.append(button)
+  mobile=document.createElement('output')
+  mobile.id='clarify'
+  mobile.setAttribute('aria-live','off')
+  mobile.textContent=caption.textContent
+  document.body.append(controls,mobile)
+  const duration=marks.inspect+1.25
+  let active=false,position=0,started=0,frame
+  function stop(){
+    active=false
+    cancelAnimationFrame(frame)
+    button.textContent=position>=duration?'Replay':'Play'
+  }
+  function tick(now){
+    position=Math.min(duration,Math.max(0,(now-started)/1000))
+    draw(position)
+    if(position>=duration)stop()
+    else frame=requestAnimationFrame(tick)
+  }
+  function play(){
+    if(position>=duration)position=0
+    active=true
+    button.textContent='Pause'
+    started=performance.now()-position*1000
+    frame=requestAnimationFrame(tick)
+  }
+  function adapt(){
+    if(!reduced.matches)return
+    position=duration
+    stop()
+    draw(duration)
+  }
+  button.onclick=()=>active?stop():play()
+  reduced.addEventListener('change',adapt)
+  if(reduced.matches)adapt()
+  else play()
+}
+</script>
+</html>

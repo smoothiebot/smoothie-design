@@ -9,15 +9,33 @@ export function address(input) {
   return url.href
 }
 
+async function start(options) {
+  try { return await chromium.launch(options) }
+  catch (error) {
+    if(!/browser.*closed|process.*exit|browser crash/i.test(error.message))throw error
+    // One new process after a startup exit. Never retry a page, action or assertion.
+    await new Promise(resolve=>setTimeout(resolve,350))
+    return chromium.launch(options)
+  }
+}
+
 export async function withBrowser(run) {
   let browser
   try {
-    browser = await chromium.launch()
+    browser = await start()
   } catch (cause) {
     try {
-      browser = await chromium.launch({channel: 'chrome'})
-    } catch {
-      throw Error('Install Chrome or run npx playwright install chromium in the skill directory', {cause})
+      browser = await start({channel: 'chrome'})
+    } catch (fallback) {
+      // Describe both attempts without putting a local executable path in the message.
+      const reason=e=>/executable (doesn't exist|is missing)|distribution .* not found/i.test(e.message)?'missing executable':
+        /timed? ?out|timeout/i.test(e.message)?'timed out':
+        /closed|exited|crash/i.test(e.message)?'browser closed during startup':'launch failed'
+      const attempts=[reason(cause),reason(fallback)]
+      const tip=attempts.every(a=>a==='missing executable')?
+        'Install Chrome or run npx playwright install chromium in the skill directory.':
+        'Check browser availability, resource limits and other concurrent runs.'
+      throw Error('Chromium '+attempts[0]+'. Chrome '+attempts[1]+'. '+tip)
     }
   }
   try { return await run(browser) } finally { await browser.close() }

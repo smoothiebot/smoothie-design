@@ -1,0 +1,26 @@
+# Read the work
+
+Open the [offline gallery](../gallery/index.html) in a browser. Search by audience, medium, technique or problem. Inspect a running example before its source. Notice what gets space, which choice has consequences and where that choice would get in the way. Borrow a test or technique. Set the new direction from the brief.
+
+## Same content, different jobs
+
+[Estuary](../examples/estuary.html) uses a heron, waterline and wide intervals to locate a listener before they pick a field recording walk. Check how the eye travels from the bill toward the departure. The image takes valuable room from someone catching the next walk. [Departures](../examples/departures.html) lets that person compare times down one edge, scan the sound profile and save from the same row. That efficiency leaves less room for anticipation. Both use the same walks. Try saving one on a small screen in each.
+
+For an unfamiliar job, use a comparison like this only when it could change a decision. Ask what people would lose if the image disappeared, the order changed or the primary action moved into a detail view.
+
+## Adjust a live decision
+
+Open [the local studio](../gallery/studio.html). It starts with the two walk studies. Switch viewport, try the same action on either side, adjust a value and check whether the new hierarchy helps. Solo one side for close reading. Reset reloads that source. Save HTML retains the chosen CSS without the adjustment UI or messaging code. Reopen the result and test it in its real context.
+
+Choose **Study light and water** in the studio. The two panels hold the same camera and time. Bring the two wave heights together, lower reflected light on one side and scrub the beam past the lens. Does the light still belong to the structure? Does the reflection separate the rocks from the water or pull attention from the lamp? Wave amplitude, reflected light and beam strength are relative multipliers. Saving a panel preserves the settings through the full loop. The preview clock is local to the studio. WebGL 2 is needed for this experiment. A static drawing represents the subject on other devices.
+
+For a custom preview supply a trusted, self-contained HTML file up to 5 MB per side. Inline only the variables that matter to the decision. For example, a paragraph using `max-width:var(--measure)` can use `:root{--measure:38ch}` in a style block. Supported numeric values are `--measure` (19–60ch), `--space` (10–44px), `--horizon` (20–75%), `--trace` (34–110px), `--tempo` (100–2500ms) `--density` (0.65–1.5), `--swell` (0–1.4), `--reflection` (0–1) and `--beam` (0–1.5). These ranges define the sliders only. No design needs those variables. The studio appends CSS overrides. It never records interaction state in the saved file.
+
+Frames execute scripts in an isolated origin with external resources restricted. Use only trusted code. Relative dependencies, navigation, forms, persistent storage and networked applications need a separate real-environment test. For full projects use [captured comparisons](verification.md) and an action plan. Keep private previews out of version control.
+
+## Other decisions
+
+- [Hare Mail](../examples/skip.html) keeps one control still while a skyline moves behind a running courier. Try pressing a little early, holding a key and switching to the untimed route. See [game feel](scene/movement.md) for the input windows.
+- [Blue Stair](../examples/blue-stair.html) keeps advancement and reversal together for a dark stage. [Seed exchange](../examples/seed-exchange.html) gives inventory a stable reading order on paper. Try each with only a keyboard or a grayscale printout, as appropriate.
+- [The pocket fold](../examples/folding.html) moves the circle from an abstract cover into a physical instruction. Inspect the [browser player and exports](presentations.md). The simple shapes stay independently editable.
+- [Two inks](../examples/register.html) fixes one plate while a second travels. [Orbit](../examples/orbit.html) preserves the path already swept. [The last crossing](../examples/beacon.html) uses light to direct attention. See [motion and sound](motion.md) for timing and limits.

@@ -99,6 +99,7 @@ async function makeSlides(pages,title) {
 
 await withBrowser(async browser => {
   const {page,open,errors}=await session(browser,input,{width:1440,height:960})
+  await page.addInitScript(()=>{window.__paper=true})
   await open()
   const count=await page.locator('[data-slide]').count()
   if (format==='.pdf') {

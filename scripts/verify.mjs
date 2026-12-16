@@ -10,11 +10,46 @@ import {inspect, session, settle, withBrowser} from './browser.mjs'
 const [input, out, plan] = process.argv.slice(2)
 if (!input || !out) throw Error('node scripts/verify.mjs INPUT OUT_DIR [plan.json]')
 const defaults=[[320,568],[375,812],[414,896],[768,1024],[1024,768],[1280,800],[1440,900],[1920,1080]]
-const {sizes = defaults, steps = [], reduced = false, project, ready, pixels=true} = plan ? JSON.parse(await readFile(plan,'utf8')) : {}
+const {sizes = defaults, steps = [], moments = [], reduced = false, project, ready, pixels=true} = plan ? JSON.parse(await readFile(plan,'utf8')) : {}
 if (!Array.isArray(sizes)||!sizes.length||!sizes.every(s=>Array.isArray(s)&&s.length===2&&s.every(n=>Number.isInteger(n)&&n>0))||
    new Set(sizes.map(s=>s.join('x'))).size!==sizes.length)throw Error('Provide unique [width,height] pairs')
 if (!Array.isArray(steps)||steps.some(s=>!Array.isArray(s)))throw Error('Steps must be arrays')
-const auditLog={schema:2,plan:digest(JSON.stringify({steps,reduced,ready,pixels})),steps:steps.length,views:[],ideas:[]}
+if(!Array.isArray(moments) || new Set(moments.map(m=>m?.step)).size!==moments.length ||
+   moments.some(m=>!Number.isInteger(m?.step)||m.step<1||m.step>steps.length||
+     !Array.isArray(m.at)||!m.at.length||m.at.length>16||
+     m.at.some((t,i)=>!Number.isInteger(t)||t<0||t>10000||(i>0&&t<=m.at[i-1]))||
+     (('moving' in m||'protect' in m)&&[m.moving,m.protect].some(x=>typeof x!=='string'||!x.trim()))))
+  throw Error('Each moment needs a unique step, 1 to 16 increasing times in ms (0–10000) and optionally both moving and protect selectors')
+
+// Observe the real transition. Freezing the timeline or replaying the action could change the app.
+async function sampleTransition(page,plan,base){
+  const start=performance.now()
+  const frames=[]
+  for(const target of plan.at){
+    const delay=target-(performance.now()-start)
+    if(delay>0)await page.waitForTimeout(delay)
+    const shot=base+'-at-'+target+'.png'
+    const from=Math.round(performance.now()-start)
+    const geometry=plan.moving?await page.evaluate(({moving,protect})=>{
+      function boxes(selector){
+        return Array.from(document.querySelectorAll(selector)).flatMap(el=>{
+          const style=getComputedStyle(el),r=el.getBoundingClientRect()
+          if(style.visibility!=='visible'||+style.opacity===0||!r.width||!r.height||
+            r.right<=0||r.bottom<=0||r.left>=innerWidth||r.top>=innerHeight)return []
+          return [r]
+        })
+      }
+      const decorations=boxes(moving),important=boxes(protect)
+      const crossings=decorations.filter(a=>important.some(b=>
+        a.left<b.right && a.right>b.left && a.top<b.bottom && a.bottom>b.top)).length
+      return {moving:decorations.length,protected:important.length,crossings}
+    },plan):{}
+    await page.screenshot({path:join(out,shot)})
+    frames.push({shot,target,from,to:Math.round(performance.now()-start),...geometry})
+  }
+  return frames
+}
+const auditLog={schema:2,plan:digest(JSON.stringify({steps,reduced,ready,pixels,...(moments.length?{moments}:{})})),steps:steps.length,views:[],ideas:[]}
 const seen=new Set()
 function note(item,width){
   const key=item.code+' '+item.location
@@ -49,6 +84,31 @@ async function act(page, step) {
       }
       break
     }
+    case 'reach': {
+      await el.waitFor({state:'visible'})
+      const issue=await el.evaluate(node=>{
+        const r=node.getBoundingClientRect(), x=r.x+r.width/2, y=r.y+r.height/2
+        if(r.left<-.5 || r.top<-.5 || r.right>innerWidth+.5 || r.bottom>innerHeight+.5)
+          return 'outside viewport'
+        const hit=node.getRootNode().elementFromPoint(x,y)
+        return node.contains(hit)?null:'center covered or pointer events disabled'
+      })
+      if(issue) throw Error(target+' '+issue)
+      break
+    }
+    case 'enabled':
+    case 'disabled':
+      if(await el.isDisabled() !== (op==='disabled')) throw Error(target+' expected '+op)
+      break
+    case 'activate':
+      if(await el.isDisabled()) throw Error(target+' is disabled')
+      if(await page.evaluate(()=>navigator.maxTouchPoints>0)) await el.tap()
+      else {
+        await el.focus()
+        if(!await el.evaluate(node=>node===node.getRootNode().activeElement)) throw Error('Cannot focus '+target)
+        await page.keyboard.press('Enter')
+      }
+      break
     case 'click': await el.click(); break
     case 'fill': await el.fill(value); break
     case 'key': await page.keyboard.press(target); break
@@ -64,6 +124,8 @@ async function audit(page) {
   const result = await page.evaluate(async source => {
     if (!globalThis.axe) (0,eval)(source)
     const {violations, incomplete} = await globalThis.axe.run(document, {
+      // An extra XHR for a file URL fails even when Chrome loaded the stylesheet.
+      ...(location.protocol==='file:'?{preload:false}:{}),
       runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}
     })
     const label = v => v.id + ' ' + v.nodes.map(n=>n.target.join(' ')).slice(0,6).join(', ')
@@ -85,6 +147,8 @@ await withBrowser(async browser => {
       if(ready)await page.locator(ready).waitFor({state:'visible'})
       for (stage = 0; stage <= steps.length; stage++) {
         if (stage) await act(page,steps[stage-1])
+        const moment=moments.find(m=>m.step===stage)
+        const frames=moment?await sampleTransition(page,moment,[width,height,stage].join('-')):[]
         await settle(page)
         const shot = [width,height,stage].join('-')+'.png'
         const rendered=await page.screenshot({path:join(out,shot),fullPage:true})
@@ -92,6 +156,7 @@ await withBrowser(async browser => {
         const results=[wcag,...checks]
         const review=results.flatMap(r=>r.review)
         const view={width,height,stage,shot,contract}
+        if(frames.length)view.moments=frames.map(f=>f.target)
         if(!stage){
           const {profile,tokens,ideas}=await page.evaluate(observeDesign)
           view.profile=profile
@@ -108,7 +173,11 @@ await withBrowser(async browser => {
         if (width < 600 && await page.evaluate(()=>document.documentElement.clientWidth > innerWidth+1 ||
             !document.querySelector('meta[name="viewport"]'))) review.push('Check mobile viewport and scaling')
         errors.push(...results.flatMap(r=>r.errors).map(s=>shot+' '+s))
-        entry.states.push({shot,review,contrast:samples})
+        for(const frame of frames){
+          if(frame.crossings)review.push(frame.shot+' check '+frame.crossings+' moving boxes over '+moment.protect)
+          if(frame.protected===0)review.push(frame.shot+' no visible protected region for '+moment.protect)
+        }
+        entry.states.push({shot,review,contrast:samples,...(frames.length?{frames}:{})})
       }
     } catch (e) {
       errors.push('Step '+stage+' '+e.message.slice(0,480))
@@ -122,7 +191,10 @@ auditLog.complete=auditLog.views.length===sizes.length*(steps.length+1)
 auditLog.failures=report.reduce((n,r)=>n+r.errors.length,0)
 auditLog.profile=lead?.profile
 if(lead&&project)(await lookBack(lead.profile,project)).forEach(i=>note(i,lead.width))
-if(!steps.some(s=>['text','exact','value','attribute','visible','hidden','focus'].includes(s[0]))&&
+const firstAction=steps.findIndex(s=>['click','fill','key','activate','reload'].includes(s[0]))
+const verified=firstAction>=0&&steps.slice(firstAction+1).some(s=>
+  ['text','exact','value','attribute','visible','hidden','focus','disabled','enabled'].includes(s[0]))
+if(!verified&&
     initial.some(i=>i.contract.some(e=>['button','textbox','switch'].includes(e.role)))) {
   note({level:'review',code:'unverified-actions',location:'interaction plan',
     evidence:'No expected interaction outcome specified',tryNext:'Assert a visible change, persistence or a recovery state using test data.'},lead.width)

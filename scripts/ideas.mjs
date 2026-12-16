@@ -28,8 +28,24 @@ for(const group of ['directions','principles']){
     }
   }
 }
-for(const group of ['directions','principles']){
-  const best=results.filter(r=>r.group===group).sort((a,b)=>b.score-a.score).slice(0,4)
-  for(const r of best)console.log('references/'+r.group+'/'+r.file+'#L'+r.line+'  '+r.title+'\n  '+r.body.split(/(?<=[.!?])\s/)[0])
+const scene=new URL('../references/scene/',import.meta.url)
+const phrase=process.argv.slice(2).join(' ').trim().toLowerCase()
+for(const file of (await readdir(scene)).sort()){
+  if(!file.endsWith('.md')||file==='index.md')continue
+  const lines=(await readFile(new URL(file,scene),'utf8')).split('\n')
+  for (let i=0;i<lines.length;i++){
+    if(!lines[i].startsWith('| ')||lines[i].startsWith('| Choice')||lines[i].startsWith('| ---'))continue
+    const [,heading,build,check]=lines[i].split('|').map(s=>s.trim())
+    const title=terms(heading), prose=terms(build+' '+check)
+    const common=keys.filter(k=>title.has(k)||prose.has(k)).length
+    if(common<Math.min(keys.length,2))continue
+    const score=common*2+keys.filter(k=>title.has(k)).length*4+
+      (heading.toLowerCase().split(/, (?![^()]*\))/).includes(phrase)?40:heading.toLowerCase().includes(phrase)?20:0)
+    results.push({score,title:heading,body:build+' '+check,group:'scene',file,line:i+1})
+  }
+}
+for(const group of ['directions','principles','scene']){
+  const best=results.filter(r=>r.group===group).sort((a,b)=>b.score-a.score).slice(0,group==='scene'?3:4)
+  for(const r of best)console.log('references/'+r.group+'/'+r.file+'#L'+r.line+'  '+r.title+'\n  '+(group==='scene'?r.body:r.body.split(/(?<=[.!?])\s/)[0]))
 }
 if(!results.length)console.log('Try a shorter search or open references/directions/index.md')

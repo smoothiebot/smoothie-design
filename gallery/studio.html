@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare two readings</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#eeede9;color:#262521}
+header,.tools,.actions,fieldset{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{padding:14px 3vw;border-bottom:1px solid #cdcbc5;background:#fff}
+h1{font-size:20px;font-weight:650;letter-spacing:-.6px;margin:0 auto 0 0}
+main{margin:0 auto;width:min(96%,2280px)}
+.tools{justify-content:space-between;margin:16px 0}
+fieldset{border:0;padding:0;margin:0}
+button,select,.upload{font:inherit;color:inherit;background:white;border:1px solid #bdbbb5;cursor:pointer;padding:9px 13px;min-height:44px;border-radius:6px}
+.upload{display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere}
+button:hover,.upload:hover,select:hover{border-color:#272621}
+button[aria-pressed=true],.save{color:white;background:#21231f;border-color:#21231f}
+:focus-visible,.upload:focus-within{outline:3px solid #005ed0;outline-offset:3px}
+.upload input,.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.panels{display:flex;gap:16px;align-items:start;justify-content:center}
+article{flex:1;min-width:0;background:#faf9f6;box-shadow:0 3px 14px #21160c13}
+h2{font-size:17px;letter-spacing:-.3px;margin:0 auto 0 0;overflow-wrap:anywhere}
+.actions{padding:12px;gap:6px}
+.preview{position:relative;overflow:hidden;background:#d7d7d1;margin:auto}
+iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;background:white}
+.knobs{display:grid;gap:12px;padding:12px 16px;border-top:1px solid #ddd}
+.knobs label{display:grid;align-items:center;grid-template-columns:8.2em 1fr 4.4em;gap:.5em}
+.knobs input{accent-color:#155968;min-width:0;width:100%;height:35px;margin:0}
+.knobs output{font-variant-numeric:tabular-nums;text-align:right}
+p{max-width:75ch;margin:20px auto 32px;color:#4f514b}
+header a{color:#095767;padding-block:11px}
+.time{display:flex;gap:1em;align-items:center;background:#faf9f6;padding:6px 16px;margin-bottom:12px;font-weight:600}
+.time input{height:36px;accent-color:#155968;flex:auto;min-width:50px}
+.time output{font-variant-numeric:tabular-nums;width:5em;text-align:right}
+[hidden]{display:none!important}
+.status{margin:0;color:#982b20}
+@media(max-width:850px){.panels{display:grid;grid-template-columns:minmax(0,1fr)}.actions{padding:8px}h2{flex-basis:100%}.knobs{font-size:14px}}
+@media(max-width:440px){button,select,.upload{font-size:14px;padding:9px}header{padding:12px}.knobs label{grid-template-columns:7em 1fr 4em}}
+</style>
+<header><h1>Compare two readings</h1><a href="studio.html?study=light" target="_blank" rel="noopener noreferrer">Study light and water ↗</a><button id="reset">Reset both</button></header>
+<main>
+  <div class="tools">
+    <fieldset><legend class="sr">Show</legend>
+      <button aria-pressed="true" data-mode="both">Side by side</button>
+      <button aria-pressed="false" data-mode="A">A only</button>
+      <button aria-pressed="false" data-mode="B">B only</button>
+    </fieldset>
+    <label>Viewport <select id="size"><option value="1280,800">Desktop · 1280 × 800</option>
+      <option value="390,844">Phone · 390 × 844</option><option value="320,568">Small · 320 × 568</option>
+      <option value="768,1024">Tablet · 768 × 1024</option></select></label>
+  </div>
+  <label class="time" hidden>Scene time<input type="range" min="0" max="8" step=".05" value="2.8" aria-label="Scene time"><output>2.80 s</output></label>
+  <div role="alert" class="status"></div>
+  <div class="panels"></div>
+  <p>Try the same departure in both layouts. On the phone, adjust the framing or the row spacing. For your own work, open trusted self-contained HTML with numeric CSS properties. Saving keeps the original page and its chosen CSS values. Preview storage is isolated. Reopen your saved file to check persistence.</p>
+</main>
+<script src="sources.js"></script>
+<script>
+const root=document.querySelector('.panels'),size=document.querySelector('#size')
+const lighting=new URLSearchParams(location.search).get('study')==='light'
+const slider=document.querySelector('.time input')
+if(lighting){
+  document.title=document.querySelector('h1').textContent='Light and water'
+  const other=document.querySelector('header a')
+  other.href='studio.html'
+  other.textContent='Compare the walks ↗'
+  document.querySelector('.time').hidden=false
+  size.add(new Option('Film · 960 × 540','960,540',true,true),0)
+  size.value='960,540'
+  document.querySelector('main > p').textContent='Same camera and instant. Only the wave height differs at first. Look at the reflected tower, then turn the beam down or scrub across the sunlit water. Values are relative to the original scene, where 1 is full strength. Save HTML exports the complete loop with your settings. The playhead stays here. WebGL 2 is required to compare the moving scene.'
+}
+const define={
+  measure:['Text measure',19,60,1,'ch'], space:['Row spacing',10,44,1,'px'],
+  horizon:['Image crop',20,75,1,'%'], trace:['Wave height',34,110,2,'px'],
+  tempo:['Duration',100,2500,50,'ms'], density:['Density',.65,1.5,.05,''],
+  swell:['Wave height',0,1.4,.05,''], reflection:['Reflected light',0,1,.05,''],
+  beam:['Beam strength',0,1.5,.05,'']
+}
+const alertLine=document.querySelector('.status')
+const papers=[]
+function make(tag,text){
+  const n=document.createElement(tag)
+  if(text)n.textContent=text
+  return n
+}
+function fit(){
+  const [width,height]=size.value.split(',').map(Number)
+  for(const {panel,frame,stage} of papers){
+    if(!panel.clientWidth)continue
+    const scale=Math.min(1,panel.clientWidth/width)
+    stage.style.height=(height*scale)+'px'
+    stage.style.width=(width*scale)+'px'
+    frame.width=width
+    frame.height=height
+    frame.style.transform='scale('+scale+')'
+  }
+}
+function loadPanel(side,html){
+  const panel=make('article'), actions=make('div'), stage=make('div'), knobs=make('div')
+  const title=make('h2'),upload=make('label','Open HTML'),file=make('input'),reset=make('button','Reset')
+  file.type='file'
+  file.accept='.html,.htm'
+  file.setAttribute('aria-label','Open file '+side)
+  upload.className='upload'
+  upload.append(file)
+  const save=make('button','Save HTML')
+  save.className='save'
+  for(const b of [reset,save])b.setAttribute('aria-label',b.textContent+' '+side)
+  actions.className='actions'
+  actions.append(title,upload,reset,save)
+  stage.className='preview'
+  knobs.className='knobs'
+  const frame=make('iframe')
+  frame.title='Preview '+side
+  frame.sandbox='allow-scripts'
+  frame.referrerPolicy='no-referrer'
+  stage.append(frame)
+  panel.append(actions,stage,knobs)
+  root.append(panel)
+  const values=new Map()
+  let surface=lighting
+  function seek(){
+    if(surface)frame.contentWindow.postMessage({type:'study-time',value:slider.valueAsNumber},'*')
+  }
+  frame.onload=()=>{
+    values.forEach((value,key)=>frame.contentWindow.postMessage({type:'adjust',key,value},'*'))
+    seek()
+  }
+  addEventListener('message',event=>{
+    if(event.source!==frame.contentWindow||!surface||event.data!=='still-only')return
+    alertLine.textContent='This browser is showing the static drawing. Use a browser with WebGL 2 to vary light and waves.'
+    knobs.querySelectorAll('input').forEach(input=>input.disabled=true)
+  })
+  function exportHTML(){
+    if(!values.size)return html
+    const additions=[...values].map(([k,v])=>'--'+k+':'+v+'!important').join(';')
+    const override='<style>:root{'+additions+'}</style>'
+    const after=html.search(/<\/head\s*>|<body\b|<main\b|<script\b/i)
+    return after>=0?html.slice(0,after)+override+html.slice(after):html+override
+  }
+  function preview(){
+    // Only the preview receives this bridge. Changes keep the current app state.
+    function receive(){
+      if(window.__seekRender&&typeof window.__seek!=='function')parent.postMessage('still-only','*')
+      addEventListener('message',event=>{
+        if(event.source===parent&&event.data?.type==='study-time'&&window.__seekRender){
+          const seconds=event.data.value
+          if(Number.isFinite(seconds)&&seconds>=0&&seconds<=8)window.__seek?.(seconds)
+          return
+        }
+        if(event.source!==parent||event.data?.type!=='adjust')return
+        const {key,value}=event.data
+        if(!/^[a-z]+$/.test(key)||!/^\d+(?:\.\d+)?(?:ch|px|ms|%)?$/.test(value))return
+        document.documentElement.style.setProperty('--'+key,value,'important')
+      })
+    }
+    const value=html+'<script>('+receive.toString()+')()</scr'+'ipt>'
+    const meta='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;;img-src data: blob:;media-src data: blob:;font-src data:;style-src &apos;unsafe-inline&apos;;script-src &apos;unsafe-inline&apos;;base-uri &apos;none&apos;;form-action &apos;none&apos;">'
+    const setup=meta+(surface?'<script>window.__seekRender=true</scr'+'ipt>':'')
+    frame.srcdoc=/^\s*<!doctype[^>]*>/i.test(value)?value.replace(/^\s*<!doctype[^>]*>/i,doc=>doc+setup):setup+value
+  }
+  function rebuild(){
+    values.clear()
+    knobs.replaceChildren()
+    const titleText=html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1]||'Study'
+    title.textContent=side+'  /  '+titleText.split('·').at(-1).trim()
+    const css=[...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join('\n')
+    for(const [k,[name,min,max,step,unit]] of Object.entries(define)){
+      const match=css.match(new RegExp('--'+k+'\\s*:\\s*([.\\d]+)'+unit+'(?=\\s*[;}])','i'))
+      if(!match)continue
+      const initial=Number(match[1])
+      if(!Number.isFinite(initial)||initial<min||initial>max)continue
+      const lab=make('label',name),read=make('output',initial+unit)
+      const input=make('input')
+      Object.assign(input,{type:'range',min,max,step,value:initial})
+      input.setAttribute('aria-label',name+' '+side)
+      let tick
+      input.oninput=()=>{
+        read.textContent=input.value+unit
+        if(input.valueAsNumber===initial)values.delete(k)
+        else values.set(k,input.value+unit)
+        cancelAnimationFrame(tick)
+        tick=requestAnimationFrame(()=>frame.contentWindow.postMessage({
+          type:'adjust',key:k,value:input.value+unit
+        },'*'))
+      }
+      lab.append(input,read)
+      knobs.append(lab)
+    }
+    if(!knobs.children.length)knobs.textContent='Original size. No supported CSS controls found.'
+    preview()
+    fit()
+  }
+  reset.onclick=rebuild
+  file.onchange=async()=>{
+    const selected=file.files[0]
+    if(!selected)return
+    if(!/\.html?$/i.test(selected.name)||selected.size>5000000){
+      alertLine.textContent='Choose an HTML file under 5 MB.'
+      return
+    }
+    alertLine.textContent=''
+    surface=false
+    html=await selected.text()
+    rebuild()
+  }
+  save.onclick=()=>{
+    const a=make('a')
+    a.download='study-'+side+'.html'
+    a.href=URL.createObjectURL(new Blob([exportHTML()],{type:'text/html;charset=utf-8'}))
+    a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1200)
+  }
+  papers.push({panel,stage,frame,side,rebuild,seek})
+  rebuild()
+}
+loadPanel('A',lighting?studies.beacon:studies.estuary)
+loadPanel('B',lighting?studies.beacon.replace('--swell:1;','--swell:0.05;'):studies.departures)
+slider.oninput=()=>{
+  document.querySelector('.time output').textContent=slider.valueAsNumber.toFixed(2)+' s'
+  papers.forEach(p=>p.seek())
+}
+size.onchange=fit
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{
+  const mode=btn.dataset.mode
+  for(const opt of document.querySelectorAll('[data-mode]'))opt.setAttribute('aria-pressed',opt===btn)
+  for(const {panel,side} of papers)panel.hidden=mode!=='both'&&mode!==side
+  fit()
+})
+document.querySelector('#reset').onclick=()=>{
+  slider.value=slider.defaultValue
+  document.querySelector('.time output').textContent=slider.valueAsNumber.toFixed(2)+' s'
+  papers.forEach(p=>p.rebuild())
+}
+new ResizeObserver(fit).observe(root)
+</script>
+</html>

@@ -19,7 +19,7 @@ function put(name,value){
 }
 function run(script,args,ok=true){
   const r=spawnSync(process.execPath,['scripts/'+script+'.mjs',...args],
-    {env:{...process.env,SMOOTHIE_STATE_DIR:state,SMOOTHIE_HISTORY:'on',ALLOW_REMOTE_ASSETS:'0'},encoding:'utf8',timeout:120000})
+    {env:{...process.env,SMOOTHIE_STATE_DIR:state,SMOOTHIE_HISTORY:'on',ALLOW_REMOTE_ASSETS:'0'},encoding:'utf8',timeout:120000,killSignal:'SIGKILL'})
   assert.equal(r.status,ok?0:1,r.stderr||String(r.error))
   return r.stdout+r.stderr
 }
@@ -165,4 +165,38 @@ test('Disabling a control is a loss and moving inline behavior warrants a replay
     assert.match(diff.errors.join(),/enabled/)
     assert.match(diff.review.join(),/inline-click/)
   })
+})
+
+test('Text reduced by slide fitting or SVG scaling gets a review cue without failing the design',()=>{
+  const plan=put('scaled.json',{sizes:[[390,844],[1280,800]]})
+  for(const [id,content] of [
+    ['diagram','<svg width="300" viewBox="0 0 900 300"><text y="60" font-size="24">Pending</text></svg>'],
+    ['projection','<section data-slide style="transform-origin:top left;scale:.5;font-size:20px"><p>Next step</p></section>']
+  ]){
+    const input=put(id+'.html',html(content))
+    run('verify',[input,file(id),plan])
+    const report=read(id+'/audit.json')
+    assert.equal(report.failures,0)
+    assert(report.ideas.some(i=>i.code==='scaled-text'&&i.level==='review'))
+  }
+})
+
+test('Scene choices include a build idea, a check and retrievable names across disciplines',()=>{
+  const terms=new Set(), headings=new Set()
+  for(const page of ['light','visibility','surface','world','camera','movement','performance']){
+    const rows=readFileSync('references/scene/'+page+'.md','utf8').split('\n')
+    for(const line of rows.filter(s=>s.startsWith('| ')&&!/^\| (?:Choice|---)/.test(s))){
+      const [,names,idea,trade]=line.split('|').map(s=>s.trim())
+      assert(idea.length>15&&trade.length>15,names)
+      headings.add(names)
+      names.split(/, (?![^()]*\))/).forEach(t=>terms.add(t))
+    }
+  }
+  assert(terms.size>=344)
+  assert(headings.size>=156)
+  for(const name of ['DDGI','Cloud Shadows','Streaming','AgX','Foot IK','HRTF','ReSTIR','Hit Stop','PSO Precaching']){
+    const first=run('ideas',[name]).split('\n').find(s=>s.startsWith('references/scene/'))
+    assert(first?.includes(name),name)
+    if(name==='Streaming')assert.match(first,/surface\.md/)
+  }
 })

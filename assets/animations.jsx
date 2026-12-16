@@ -1,277 +1,171 @@
-/*! Adapted from Huashu Design. Include licenses/huashu-MIT.txt with redistributed copies.
-MIT License
+import * as React from 'react'
 
-Copyright (c) 2026 alchaincyf (花叔 · 花生)
+// Curves take normalized time. Overshoot belongs to the value, never to the clock.
+const square = x => x*x
+const smooth = x => x*x*(3-2*x)
+export const Easing = Object.freeze({
+  linear: Number,
+  easeIn: square,
+  easeOut: x => x*(2-x),
+  easeInOut: x => x<=.5 ? square(x)*2 : 1-2*square(1-x),
+  expoOut: x => (1-2**(-10*x))*1024/1023,
+  overshoot: x => 1 + square(x-1)*(2.7*x-1),
+  spring: x => 1 - Math.cos(4*Math.PI*x)*Math.exp(-5*x)*square(1-x),
+  anticipation: x => x<.22 ? -.11*smooth(x/.22) : 1.11*smooth((x-.22)/.78)-.11
+})
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-import * as React from "react";
-const { createContext, useContext, useState, useEffect, useRef } = React;
-
-const TimeContext = createContext({ time: 0, duration: 10, playing: false });
-const SpriteContext = createContext(null);
-
-const Easing = {
-  linear: t => t,
-  easeIn: t => t * t,
-  easeOut: t => 1 - (1 - t) * (1 - t),
-  easeInOut: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
-  expoOut: t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t),
-  overshoot: t => {
-    const c1 = 1.70158, c3 = c1 + 1;
-    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-  },
-  spring: t => {
-    const c = (2 * Math.PI) / 3;
-    return t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c) + 1;
-  },
-  anticipation: t => {
-    if (t < 0.2) return -0.3 * (t / 0.2) * (t / 0.2);
-    const adjusted = (t - 0.2) / 0.8;
-    return -0.012 + 1.012 * adjusted * adjusted * (3 - 2 * adjusted);
-  },
-};
-
-function interpolate(t, input, output, easing) {
-  const [inStart, inEnd] = input;
-  const [outStart, outEnd] = output;
-
-  if (t <= inStart) return outStart;
-  if (t >= inEnd) return outEnd;
-
-  let progress = (t - inStart) / (inEnd - inStart);
-  if (easing) {
-    progress = easing(progress);
-  }
-
-  return outStart + (outEnd - outStart) * progress;
+export function interpolate(value, stops, values, curve=Easing.linear) {
+  if (stops.length<2 || stops.length!==values.length ||
+    stops.some((s,i)=>!Number.isFinite(s)||(i>0 && s<=stops[i-1])))
+    throw new RangeError('Expected matching values and increasing time points')
+  const right=stops.findIndex(s=>value<s)
+  if (right<0) return values.at(-1)
+  if (right===0) return values[0]
+  const left=right-1
+  const offset=(value-stops[left])/(stops[right]-stops[left])
+  const mix=curve(offset)
+  return (1-mix)*values[left]+mix*values[right]
 }
 
-function useTime() {
-  const ctx = useContext(TimeContext);
-  return ctx.time;
+const Clock=React.createContext({seconds:0,length:10})
+const Region=React.createContext({elapsed:0,t:0,duration:0})
+export const useTime=()=>React.useContext(Clock).seconds
+export const useSprite=()=>React.useContext(Region)
+
+export function Sprite(props) {
+  const {seconds,length}=React.useContext(Clock)
+  const {start=0,end=length,style,children}=props
+  if (!(start<=seconds && seconds<end)) return null
+  const elapsed=seconds-start
+  const interval={start,end,elapsed,duration:end-start,t:elapsed/(end-start)}
+  return <Region.Provider value={interval}>
+    <div style={{inset:0,position:'absolute',...style}}>{children}</div>
+  </Region.Provider>
 }
 
-function useSprite() {
-  const sprite = useContext(SpriteContext);
-  if (!sprite) {
-    return { t: 0, elapsed: 0, duration: 0 };
-  }
-  return sprite;
-}
-
-const stageStyles = {
-  wrapper: {
-    position: 'fixed',
-    inset: 0,
-    background: '#000',
-    display: 'flex',
-    flexDirection: 'column',
-    fontFamily: '-apple-system, sans-serif',
-  },
-  stageHolder: {
-    flex: 1,
-    position: 'relative',
-    overflow: 'hidden',
-  },
-  canvas: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transformOrigin: 'center center',
-    background: '#111',
-    overflow: 'hidden',
-  },
-  controls: {
-    position: 'fixed',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    background: 'rgba(0, 0, 0, 0.8)',
-    backdropFilter: 'blur(10px)',
-    padding: '12px 20px',
-    display: 'flex',
-    alignItems: 'center',
-    gap: 16,
-    color: '#fff',
-    fontSize: 12,
-    zIndex: 100,
-  },
-  button: {
-    background: 'none',
-    border: '1px solid rgba(255,255,255,0.3)',
-    color: '#fff',
-    padding: '6px 14px',
-    borderRadius: 4,
-    cursor: 'pointer',
-    fontSize: 12,
-  },
-  timeDisplay: {
-    fontFamily: 'ui-monospace, monospace',
-    fontVariantNumeric: 'tabular-nums',
-    minWidth: 90,
-  },
-};
-
-function Stage({ duration = 10, width = 1920, height = 1080, loop = true, children, bgColor = '#fff' }) {
-  const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(() => typeof window === 'undefined' || window.__recording || !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [scale, setScale] = useState(1);
-  const rafRef = useRef(null);
-
-
-
-  const effectiveLoop = (typeof window !== 'undefined' && window.__recording) ? false : loop;
-
-  useEffect(() => {
-    function updateScale() {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight - (window.__recording ? 0 : 56);
-      const s = Math.min(vw / width, vh / height);
-      setScale(s);
+function useFit(holder,w,h) {
+  const [ratio,setRatio]=React.useState(1)
+  React.useLayoutEffect(()=>{
+    function fit(){
+      const node=holder.current
+      if (node) setRatio(Math.min(node.clientWidth/w,node.clientHeight/h))
     }
-    updateScale();
-    window.addEventListener('resize', updateScale);
-    return () => window.removeEventListener('resize', updateScale);
-  }, [width, height]);
+    const observer=new ResizeObserver(fit)
+    observer.observe(holder.current)
+    fit()
+    return ()=>observer.disconnect()
+  },[holder,w,h])
+  return ratio
+}
 
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.__seekRender) {
-      window.__ready = true;
-      window.__seek = (t) => setTime(Math.min(t, duration - 0.001));
-      return () => { delete window.__seek; delete window.__ready; };
+function Transport({seconds,duration,running,onRun,onMove}) {
+  const keyStyle={
+    background:'#30343b',color:'white',font:'600 14px system-ui',border:'1px solid #666d77',
+    borderRadius:6,minHeight:44,minWidth:58,paddingInline:10,cursor:'pointer'
+  }
+  return (
+    <div role="group" aria-label="Playback" style={{
+      padding:'6px 10px',display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',background:'#16181d',color:'#fff'
+    }}>
+      <button type="button" style={keyStyle} onClick={onRun}>{running?'Pause':'Play'}</button>
+      <button type="button" style={keyStyle} onClick={()=>onMove(0,false)}>Restart</button>
+      <span style={{font:'13px ui-monospace, monospace',fontVariantNumeric:'tabular-nums'}}>
+        {seconds.toFixed(2)} / {duration.toFixed(2)} s
+      </span>
+      <input type="range" aria-label="Preview time" min={0} max={duration} step={Math.min(.01,duration/100)}
+        style={{margin:0,flex:'1 1 88px',minWidth:0,height:36,accentColor:'#86d5b8'}}
+        value={seconds} onChange={event=>onMove(event.target.valueAsNumber,true)}/>
+    </div>
+  )
+}
+
+export function Stage(props) {
+  const {children,width=1920,height=1080,duration=10,bgColor='white',loop=true}=props
+  if (![duration,width,height].every(v=>Number.isFinite(v)&&v>0))
+    throw new RangeError('Stage dimensions and duration must be positive')
+  const screen=typeof window==='undefined'?null:window
+  const driven=!!screen?.__seekRender
+  const recording=!!screen?.__recording || driven
+  const holder=React.useRef(null)
+  const scale=useFit(holder,width,height)
+  const last=duration-Math.min(.000001,duration/1000)
+  const [seconds,setSeconds]=React.useState(0)
+  const [running,run]=React.useState(false)
+  const [ready,setReady]=React.useState(false)
+  const anchor=React.useRef(0)
+  const move=React.useCallback((value,pause=true)=>{
+    if (!Number.isFinite(value)) throw new RangeError('Expected time in seconds')
+    const next=Math.min(last,Math.max(0,value))
+    if (pause) run(false)
+    anchor.current=performance.now()-next*1000
+    setSeconds(next)
+  },[last])
+
+  React.useEffect(()=>{
+    let mounted=true
+    const preference=window.matchMedia('(prefers-reduced-motion: reduce)')
+    const slow=()=>{if (preference.matches && !recording) run(false)}
+    preference.addEventListener('change',slow)
+    Promise.resolve(document.fonts?.ready).then(()=>{
+      if (!mounted) return
+      move(0)
+      setReady(true)
+      run(!driven && (recording || !preference.matches))
+    })
+    return ()=>{
+      mounted=false
+      preference.removeEventListener('change',slow)
     }
-    if (!playing) return;
-    let cancelled = false;
-    let last = null;
+  },[move,recording,driven])
 
-    function tick(now) {
-      if (cancelled) return;
-      if (last === null) {
-        last = now;
-        if (typeof window !== 'undefined') window.__ready = true;
+  React.useLayoutEffect(()=>{
+    if (!ready) return
+    const previous={ready:window.__ready,seek:window.__seek}
+    const seek=value=>{
+      move(value)
+      return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))
+    }
+    if (driven) window.__seek=seek
+    window.__ready=true
+    return ()=>{
+      if (driven && window.__seek===seek) {
+        if (previous.seek===undefined) delete window.__seek
+        else window.__seek=previous.seek
       }
-      const delta = (now - last) / 1000;
-      last = now;
-      setTime(prev => {
-        const next = prev + delta;
-        if (next >= duration) {
-          return effectiveLoop ? 0 : duration - 0.001;
-        }
-        return next;
-      });
-      rafRef.current = requestAnimationFrame(tick);
+      if (previous.ready===undefined) delete window.__ready
+      else window.__ready=previous.ready
     }
+  },[ready,driven,move])
 
-    const startAfterFonts = () => {
-      if (cancelled) return;
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(startAfterFonts);
-    } else {
-      startAfterFonts();
+  React.useEffect(()=>{
+    if (!running || driven) return
+    let ticket
+    const draw=now=>{
+      const elapsed=Math.max(0,(now-anchor.current)/1000)
+      if (elapsed>=duration && (!loop || recording)) {
+        move(last)
+        return
+      }
+      setSeconds(elapsed%duration)
+      ticket=requestAnimationFrame(draw)
     }
+    ticket=requestAnimationFrame(draw)
+    return ()=>cancelAnimationFrame(ticket)
+  },[running,driven,recording,loop,duration,last,move])
 
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(rafRef.current);
-    };
-  }, [playing, duration, effectiveLoop]);
-
-
-
-  const ctx = {
-    time,
-    duration,
-    playing,
-    setPlaying,
-    setTime,
-  };
-
-  const canvasStyle = {
-    ...stageStyles.canvas,
-    width,
-    height,
-    background: bgColor,
-    transform: `translate(-50%, -50%) scale(${scale})`,
-  };
-
-  return (
-    <TimeContext.Provider value={ctx}>
-      <div style={stageStyles.wrapper}>
-        <div style={stageStyles.stageHolder}>
-          <div style={canvasStyle}>
-            {children}
-          </div>
-        </div>
-
-        {(typeof window === 'undefined' || !window.__recording) && <div style={stageStyles.controls}>
-          <button
-            style={stageStyles.button}
-            onClick={() => setPlaying(p => !p)}
-          >
-            {playing ? 'Pause' : 'Play'}
-          </button>
-
-          <button
-            style={stageStyles.button}
-            onClick={() => setTime(0)}
-          >
-            Restart
-          </button>
-
-          <div style={stageStyles.timeDisplay}>
-            {time.toFixed(2)}s / {duration.toFixed(2)}s
-          </div>
-
-          <input type="range" min="0" max={duration} step="any" value={time}
-              aria-label="Preview time" style={{ flex: 1, minWidth: 0 }}
-              onChange={e => { setPlaying(false); setTime(Math.min(duration - 0.001, Number(e.target.value))); }} />
-        </div>}
-      </div>
-    </TimeContext.Provider>
-  );
-}
-
-function Sprite({ start = 0, end, children, style }) {
-  const { time } = useContext(TimeContext);
-  const actualEnd = end == null ? Infinity : end;
-
-  if (time < start || time >= actualEnd) {
-    return null;
+  function toggle(){
+    if (!running) move(seconds>=last?0:seconds,false)
+    run(!running)
   }
-
-  const duration = actualEnd - start;
-  const elapsed = time - start;
-  const t = duration === 0 ? 1 : Math.max(0, Math.min(1, elapsed / duration));
-
-  const spriteValue = { t, elapsed, duration, start, end: actualEnd };
-
   return (
-    <SpriteContext.Provider value={spriteValue}>
-      <div style={{ position: 'absolute', inset: 0, ...style }}>
-        {children}
+    <div style={{position:'fixed',inset:0,display:'grid',gridTemplateRows:'minmax(0,1fr) auto',background:'#080a0e'}}>
+      <div ref={holder} style={{position:'relative',overflow:'hidden',minWidth:0}}>
+        <div style={{width,height,position:'absolute',overflow:'hidden',background:bgColor,
+          left:'50%',top:'50%',translate:'-50% -50%',scale:String(scale)}}>
+          <Clock.Provider value={{seconds,length:duration}}>{children}</Clock.Provider>
+        </div>
       </div>
-    </SpriteContext.Provider>
-  );
+      {!recording && <Transport {...{running,seconds,duration}} onRun={toggle} onMove={move}/>}
+    </div>
+  )
 }
-
-
-export { Stage, Sprite, useTime, useSprite, Easing, interpolate };

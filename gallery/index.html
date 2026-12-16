@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design studies</title>
+<style>
+:root{color-scheme:light;--ground:#f7f6f2;--ink:#1e2222;--soft:#575b56;--rule:#a6a79f}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:3.8vw 4vw;color:var(--ink);background:var(--ground);font:16px/1.45 Arial,sans-serif;max-width:1760px}
+:focus-visible{outline:3px solid #065974;outline-offset:4px}
+header{display:flex;align-items:end;gap:1em 2.6em;justify-content:space-between;border-bottom:2px solid;padding-bottom:16px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font:normal clamp(48px,6.9vw,124px)/1 Georgia,serif;letter-spacing:-.045em}
+header p{max-width:29em;line-height:1.43;padding:.25em 0}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;padding:14px 0 26px}
+input,select,button{border-radius:0;color:inherit;background:none;border:1px solid var(--rule);font:inherit;min-height:44px;padding:9px 12px;cursor:pointer}
+input{cursor:text;width:min(360px,100%)}
+input::placeholder{color:var(--soft)}
+#count{color:var(--soft);margin-right:auto}
+nav a{padding:11px 16px;text-decoration:none;background:var(--ink);color:white;font-weight:bold}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 3.2vw}
+a{color:inherit;text-underline-offset:4px}
+article{border-bottom:1px solid var(--rule);padding-bottom:22px}
+article a{display:block;text-decoration:none}
+article a:hover h2{text-decoration:underline}
+img{display:block;width:100%;height:auto;outline:1px solid #27261721;outline-offset:-1px}
+.line{margin-top:16px;display:flex;justify-content:space-between;gap:15px;align-items:baseline}
+h2{font-size:clamp(23px,2.15vw,36px);font-weight:500;letter-spacing:-.045em;line-height:1.13}
+.line span{font-size:14px;color:var(--soft)}
+article p{max-width:63ch;line-height:1.48;margin:.75em 0 .1em}
+article button{font-size:15px;color:var(--ink);padding:6px 0;border:none;text-decoration:underline;text-underline-offset:4px}
+[hidden]{display:none}
+dialog{width:min(90vw,1160px);height:88dvh;padding:0;border:0;background:#fbfaf6;color:var(--ink)}
+dialog::backdrop{background:#131413ad}
+dialog header{position:sticky;top:0;display:flex;align-items:center;background:#fbfaf6;padding:15px 22px}
+dialog strong{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:22px;font:15px/1.65 ui-monospace,monospace;tab-size:2}
+@media(max-width:780px){
+  body{padding:24px 5vw}
+  main{grid-template-columns:1fr;gap:30px}
+  nav{gap:10px;align-items:center}
+  nav input{width:100%}
+  nav a{flex-grow:1;text-align:center}
+  .line{flex-wrap:wrap;gap:6px 14px}
+}
+</style>
+<header>
+  <h1>Design studies</h1>
+  <p>What should the viewer notice first? Start with the two sound walks. One invites you into the marsh. The other gets you to the ferry steps on time.</p>
+</header>
+<nav aria-label="Find a study">
+  <input type="search" aria-label="Search examples" placeholder="Search by subject or technique">
+  <select aria-label="Medium">
+    <option value="">All media</option>
+    <option>Interaction</option>
+    <option>Motion</option>
+    <option>Page</option>
+  </select>
+  <span role="status" id="count"></span>
+  <a style="color:inherit;background:transparent;text-decoration:underline;padding-inline:6px" href="techniques.html">Graphics guide</a>
+  <a href="studio.html">Compare the walks</a>
+</nav>
+<main></main>
+<p id="empty" hidden>No matches. Try “motion”, “print” or “timing”.</p>
+<dialog aria-labelledby="filename">
+  <header>
+    <strong id="filename"></strong>
+    <form method="dialog"><button autofocus>Close</button></form>
+  </header>
+  <pre tabindex="0"></pre>
+</dialog>
+<script src="sources.js"></script>
+<script>
+const works=[
+  ['estuary','An invitation to listen','Interaction','A dark heron against the sun connects the early walk to its setting. Try a tighter phone crop before adding more copy. A regular visitor checking a departure may prefer the timetable.','editorial illustration sunrise crop mobile nature sound walk svg'],
+  ['departures','Which walk fits?','Interaction','Full rows let a visitor compare finish times and save in one tap. Each rhythm suggests a different sound. These are drawings, so keep them away from tasks that require measured audio.','timetable list phone data waveform sound walk mobile'],
+  ['beacon','The last crossing','Motion','A fixed horizon makes the searching beam and returning waves legible. Pause on the glint. A moving surface behind small type would compete with reading. The still works without WebGL.','webgl 3d lighting water ocean shader reflections sky environment fog camera motion loop'],
+  ['register','Two inks, one impression','Motion','The crosses stay put while the second printing plate moves into alignment. Scrub around the moment the colored edge vanishes. With no shift to explain, a single clear proof is enough.','print animation soundtrack audio timing cue narration sync pause motion'],
+  ['blue-stair','One cue ahead','Interaction','A stage operator needs the next cue and a way to recover from an early advance. A producer planning the show needs more of the running order visible for comparison.','production dashboard undo operations desk responsive dark'],
+  ['seed-exchange','On the packing table','Page','Change a packet count before printing. Input belongs on screen and the result belongs on the sheet. A live stockroom needs a shared data source and conflict handling.','editorial print inventory document form utility'],
+  ['skip','Hare Mail','Interaction','A striped edge gives the courier a departure cue. The feet and scarf change at takeoff. The input stays put. Try six jumps, then the untimed route. Grace after an edge helps here and could unfairly affect a timed contest.','game feel movement buffering coyote time grace parallax touch running hop keyboard state machine'],
+  ['folding','A single fold','Page','The orange mark tells you which face of the sheet survives a fold. Use the overview to jump. Simple pieces remain editable in PowerPoint. Fine textures would need another export path.','presentation slides deck overview native powerpoint pdf print teaching'],
+  ['orbit','A line remembers','Motion','A persistent trail lets the eye connect previous positions. Compare the outer arc to the moving tip. Clearing a frame too early would erase the curve.','motion trail drawing geometry svg loop timing']
+]
+const main=document.querySelector('main'),query=document.querySelector('input'),medium=document.querySelector('select')
+const modal=document.querySelector('dialog'),content=modal.querySelector('pre')
+function tag(name,value){
+  const element=document.createElement(name)
+  if(value)element.textContent=value
+  return element
+}
+const panels=works.map(([id,title,format,annotation,terms])=>{
+  const article=tag('article'),link=tag('a'),line=tag('div'),image=tag('img')
+  link.href='../examples/'+id+'.html'
+  image.src='images/'+id+'.png'
+  image.alt=''
+  line.className='line'
+  line.append(tag('h2',title),tag('span',format))
+  link.append(image,line)
+  const source=tag('button','Read source')
+  source.setAttribute('aria-label','Read source for '+title)
+  source.onclick=()=>{
+    document.querySelector('#filename').textContent=id+'.html'
+    content.textContent=studies[id]
+    modal.showModal()
+    modal.scrollTop=0
+  }
+  article.append(link,tag('p',annotation),source)
+  main.append(article)
+  return {article,format,words:[title,format,annotation,terms].join(' ').toLowerCase()}
+})
+function select(){
+  let count=0
+  const words=query.value.toLowerCase().trim().split(/\s+/)
+  for(const panel of panels){
+    const match=(!medium.value||panel.format===medium.value)&&words.every(w=>panel.words.includes(w))
+    panel.article.hidden=!match
+    if(match)count++
+  }
+  document.querySelector('#count').textContent=count+(count===1?' study':' studies')
+  document.querySelector('#empty').hidden=count>0
+}
+query.oninput=select
+medium.onchange=select
+select()
+</script>
+</html>

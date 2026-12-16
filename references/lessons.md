@@ -13,3 +13,11 @@ In a local save-and-reload trial, an early return broke the save action while le
 ## A shared idea can make sense
 
 Two independent designs for the same physical inventory both put the objects in a horizontal row. The hierarchy differed. One led with the material, the other with the location code. Choose the primary label by watching how someone finds an item. When an unrelated task repeats the row, test a change to the reading order or decision first. Changing the accent color alone will leave the layout intact.
+
+## Evidence needs room to finish an argument
+
+In a short presentation comparison an illustration was memorable but competed with the terms of the final decision. A shared scale made a related comparison easier to see when the page was small. Inspect the smallest consequential label and ask what the reader can decide from that page alone. Keep the illustration if it is the evidence, as in a folding instruction.
+
+## Check an outcome from the other side
+
+In a two-party interaction, a large identical confirmation appeared for either recipient. The smaller label was correct, yet the two resulting states were easy to confuse. Compare them with sound off and before reading the fine print. Put the recipient next to the change. If a single person owns every result, there may be no ambiguity to resolve.

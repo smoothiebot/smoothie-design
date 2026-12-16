@@ -1,184 +1,32 @@
-/*! Adapted from Huashu Design. Include licenses/huashu-MIT.txt with redistributed copies.
-MIT License
+import * as React from 'react'
+import {Handset,Signal,truncate} from './frame-kit.jsx'
 
-Copyright (c) 2026 alchaincyf (花叔 · 花生)
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
-import * as React from "react";
-const androidFrameStyles = {
-  wrapper: {
-    display: 'inline-block',
-    padding: 10,
-    background: '#1a1a1a',
-    borderRadius: 44,
-    boxShadow: '0 0 0 2px #2a2a2a, 0 20px 60px rgba(0,0,0,0.3)',
-    position: 'relative',
-  },
-  screen: {
-    position: 'relative',
-    borderRadius: 36,
-    overflow: 'hidden',
-    background: '#fff',
-  },
-  statusBar: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 32,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '0 24px',
-    fontSize: 14,
-    fontWeight: 500,
-    fontFamily: 'Roboto, -apple-system, sans-serif',
-    zIndex: 20,
-    pointerEvents: 'none',
-  },
-  punchHole: {
-    position: 'absolute',
-    top: 10,
-    left: '50%',
-    transform: 'translateX(-50%)',
-    width: 14,
-    height: 14,
-    background: '#000',
-    borderRadius: '50%',
-    zIndex: 30,
-  },
-  statusIcons: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 6,
-  },
-  batteryText: {
-    fontSize: 11,
-    fontWeight: 600,
-    marginLeft: 2,
-  },
-  content: {
-    position: 'absolute',
-    top: 32,
-    left: 0,
-    right: 0,
-    bottom: 24,
-    overflow: 'auto',
-  },
-  navBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 24,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 60,
-    zIndex: 10,
-  },
-  navButton: {
-    width: 36,
-    height: 4,
-    background: 'rgba(0,0,0,0.3)',
-    borderRadius: 999,
-  },
-};
-
-export function AndroidFrame({
-  children,
-  width = 412,
-  height = 892,
-  time = '9:41',
-  battery = 100,
-  darkMode = false,
-  navStyle = 'gesture',
-}) {
-  const textColor = darkMode ? '#fff' : '#1a1a1a';
-
-  return (
-    <div style={androidFrameStyles.wrapper}>
-      <div style={{
-        ...androidFrameStyles.screen,
-        width,
-        height,
-        background: darkMode ? '#000' : '#fff',
-      }}>
-        <div style={{ ...androidFrameStyles.statusBar, color: textColor }}>
-          <span>{time}</span>
-          <div style={androidFrameStyles.statusIcons}>
-            <svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor">
-              <rect x="0" y="6" width="2" height="4" rx="0.5" />
-              <rect x="4" y="4" width="2" height="6" rx="0.5" />
-              <rect x="8" y="2" width="2" height="8" rx="0.5" />
-              <rect x="12" y="0" width="2" height="10" rx="0.5" />
-            </svg>
-            <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-              <path d="M7 9a1 1 0 100-2 1 1 0 000 2z" fill="currentColor" />
-              <path d="M3 6a5 5 0 018 0" stroke="currentColor" strokeWidth="1.2" />
-              <path d="M0.5 3.5a11 11 0 0113 0" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
-            </svg>
-            <div style={{
-              width: 22,
-              height: 10,
-              border: '1.5px solid currentColor',
-              borderRadius: 2,
-              padding: 1,
-              position: 'relative',
-            }}>
-              <div style={{
-                width: `${battery}%`,
-                height: '100%',
-                background: 'currentColor',
-                borderRadius: 1,
-              }} />
-            </div>
-            <span style={androidFrameStyles.batteryText}>{battery}%</span>
-          </div>
-        </div>
-
-        <div style={androidFrameStyles.punchHole} />
-
-        <div style={androidFrameStyles.content}>
-          {children}
-        </div>
-
-        {navStyle === 'gesture' && (
-          <div style={androidFrameStyles.navBar}>
-            <div style={{
-              ...androidFrameStyles.navButton,
-              width: 100,
-              height: 4,
-              background: darkMode ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)',
-            }} />
-          </div>
-        )}
-
-        {navStyle === 'buttons' && (
-          <div style={androidFrameStyles.navBar}>
-            <span style={{ color: textColor, fontSize: 20 }}>◁</span>
-            <span style={{ color: textColor, fontSize: 16 }}>○</span>
-            <span style={{ color: textColor, fontSize: 16 }}>□</span>
-          </div>
-        )}
-      </div>
+function SystemKeys({mode}) {
+  if (mode==='buttons') return (
+    <div style={{display:'grid',placeItems:'center',height:46}}>
+      <svg viewBox="0 0 200 24" width="60%" height="24" fill="currentColor" opacity=".76">
+        <path d="M9 12 23 4v16Z"/>
+        <circle cx="100" cy="12" r="8"/>
+        <rect x="176" y="5" width="14" height="14" rx="2"/>
+      </svg>
     </div>
-  );
+  )
+  if (mode!=='gesture') return null
+  return <div style={{height:23,display:'grid',placeItems:'center'}}>
+    <span style={{width:'30%',height:4,backgroundColor:'currentColor',opacity:.7,borderRadius:2}}/>
+  </div>
+}
+
+export function AndroidFrame(props) {
+  const {time='9:41',battery=100,navStyle='gesture',children,darkMode=false,width=412,height=892}=props
+  const top=(
+    <div style={{display:'grid',gridTemplateColumns:'1fr 14px 1fr',alignItems:'center',paddingInline:20,height:36}}>
+      <span style={truncate}>{time}</span>
+      <span style={{width:14,height:14,borderRadius:14,background:'#080808',boxShadow:'inset 0 0 0 4px #000'}}/>
+      <span style={{justifySelf:'end',display:'inline-flex'}}><Signal percent={battery} label/></span>
+    </div>
+  )
+  return <Handset {...{top,darkMode,width,height}} curve={27} bottom={<SystemKeys mode={navStyle}/>}>
+    {children}
+  </Handset>
 }

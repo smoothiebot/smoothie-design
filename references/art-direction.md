@@ -13,6 +13,12 @@ Look at the process, vocabulary, materials and evidence unique to the subject. T
 
 Set the actual headline first. Try line breaks, weight, rhythm and optical alignment at final size. Assess glyph coverage and fallback fonts. Let the reader see the point with images hidden and the focal relationship with text blurred. In a series, decide what carries recognition between pieces and what should surprise someone.
 
+## Let the material lead
+
+For an image collection, inspect each original at small and large scale. Find the detail that changes how someone reads it. Give the viewer a reason to look there in the words next to it. Test an unusual aspect ratio across the whole collection. A crop can invite closer inspection if there is a way to see the full image. A cut through the evidence defeats that purpose.
+
+Try removing the introduction in a temporary proof. Does the first encounter get sharper? A headline, an illustration and a second version of the same image can spend a whole phone screen before a visitor meets the work. Keep an opening worth lingering on. Keep a route from browsing to close inspection and back that restores place.
+
 ## Make or source
 
 Draw or commission an original asset when a specific diagram, motif or photograph would help. For real people, venues, quotations, products or results, use verified, permitted sources. Keep private asset indexes in their authorized private location. When a missing asset matters, request it or identify a temporary stand-in in the draft. Never present invented evidence as fact. Check use rights for fonts, media and redistribution. Choose a clean alternative if a source requires promotional marks on the work. Keep any required notices with the relevant source.

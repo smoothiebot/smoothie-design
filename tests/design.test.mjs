@@ -23,7 +23,7 @@ function run(script,args,ok=true) {
   return result.stdout+result.stderr
 }
 
-test('Portable links, embedded notices and 52 distinct entries with all four fields',()=>{
+test('Portable links, clean examples and 52 distinct entries with all four fields',()=>{
   const ids=[], urls=new Set()
   const index=read('references/principles/index.md')
   const docs=['SKILL.md',...readdirSync('references',{recursive:true}).filter(f=>f.endsWith('.md')).map(f=>join('references',f))]
@@ -42,8 +42,6 @@ test('Portable links, embedded notices and 52 distinct entries with all four fie
   }
   assert.deepEqual(ids.sort((a,b)=>a-b),Array.from({length:52},(_,n)=>n+1))
   assert.equal(urls.size,52)
-  const license=read('licenses/huashu-MIT.txt').trim()
-  for(const f of readdirSync('assets').filter(f=>f.endsWith('.jsx'))) assert(read('assets/'+f).includes(license))
   for(const f of readdirSync('examples')) assert(!marks.test(read('examples/'+f)))
 })
 
@@ -84,7 +82,8 @@ test('PowerPoint has native text and geometry, PDF has the requested pages and s
   for (const p of pdf.getPages()) {
     assert(Math.abs(p.getWidth()-720)<1 && Math.abs(p.getHeight()-405)<1)
   }
-  const invalid=fixture('bad-slide.html',read(source).replace('left:507px','left:940px'))
+  fixture('deck.js',read('assets/deck.js'))
+  const invalid=fixture('bad-slide.html',read(source).replace('../assets/deck.js','./deck.js').replace('left:507px','left:940px'))
   assert.match(run('slides',[invalid,file('invalid.pptx')],false),/overflow|outside its bounds/)
 })
 

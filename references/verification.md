@@ -24,6 +24,22 @@ An unconfigured run checks initial views at widths 320, 375, 414, 768, 1024, 128
 
 Adapt selectors and outcomes. Use `fill` and `value` for input. `text` checks a substring, `exact` checks trimmed rendered text. `key` uses keyboard input. `reload` preserves the tab’s storage. Set `reduced` to true to test reduced motion. Check a user-visible effect after an action. A click alone proves very little. A verifier never grants permission to submit live changes. Check destructive flows in isolated fixtures only.
 
+## Inspect feedback in motion
+
+When animation and important information compete, try a few frames immediately after the action. The following optional plan watches for decoration crossing an announcement. Choose the selectors from the actual page.
+
+```json
+{
+  "sizes":[[390,844],[844,390]],
+  "steps":[["activate","#collect"],["exact","#points","20"]],
+  "moments":[{"step":1,"at":[0,120,300,520],"moving":".spark","protect":"#points,#notice"}]
+}
+```
+
+Each step number starts at one. Supply up to 16 increasing millisecond offsets from 0 to 10000 per sampled step. Omit both selectors for pictures alone. Open the viewport samples named `*-at-*.png` or compare two runs with the same plan. A box crossing is a reason to look. The detector uses visible top-level DOM bounds without testing paint order, masks or nested frames. It cannot see inside a canvas. A missed selector, clipped graphic or short transient can mislead. Look at the pictures even when the count is zero.
+
+Timing starts when the action returns to the runner. Capturing takes time. Check the observed capture interval (`from`, `to` in `report.json`). The comparison pairs requested offsets. The action runs once and time continues, so the final check can happen later than usual. Use a deterministic seek and inspect decoded frames when timing must be exact.
+
 ## Read the evidence
 
 - **Failures** produce a nonzero exit. Check failed assertions, accessibility violations, page errors, broken resources, overflow, suspected tool credits and low measured contrast against the actual output. Repair real problems, address false positives with a narrower test and rerun.
@@ -46,3 +62,11 @@ Open `compare.html` locally. Select the same step and width and inspect side by 
 For creative alternatives, append `--visual` to the comparison command. This skips structural matching and shows the common views. Keep content, audience and conditions comparable. Prefer the version that best meets the user’s goal. A comparison is optional.
 
 For export checks see [slides and print](presentations.md) and [timed media](motion.md). [Research notes](research.md) explain the evidence behind these methods.
+
+## Pressure and recovery
+
+Use `["reach","#send"]` when a control needs to be fully in the current viewport with its center unobstructed before a scroll. `["enabled","#send"]` and `["disabled","#send"]` check availability. `["activate","#send"]` taps on touch contexts and otherwise focuses and presses Enter. Follow with a visible outcome and check focus after returning. Use separate Tab steps to test natural focus order. This helper does not validate a real thumb's reach or native hardware.
+
+When useful, include a short landscape view. For a collection, try a partially filled state, change it, return and reload. For irreversible state changes, test repeated input on safe data. Compare materially different outcomes at a glance. Check the finished state with embellishments active and again at reduced motion.
+
+The initial review estimates the apparent CSS size of scaled slide and SVG text. A `scaled-text` suggestion means the display is shrinking type considerably. Rotation, nested transforms and clipping affect the estimate. Treat it as a pointer to inspect the delivered slide or diagram, with any available alternative reading view. It is neither a required type size nor a conformance rule.

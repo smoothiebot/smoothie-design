@@ -9,7 +9,7 @@ const read=async path=>JSON.parse(await readFile(join(path,'audit.json'),'utf8')
 const [a,b]=await Promise.all([read(left),read(right)])
 if(a.schema!==2||b.schema!==2)throw Error('Expected two version 2 audits')
 const key=v=>[v.width,v.height,v.stage].join('-')
-const result={mode:visual?'visual':'redesign',errors:[],review:[],matched:0,unmatched:[]}
+const result={mode:visual?'visual':'redesign',errors:[],review:[],matched:0,moments:0,unmatched:[]}
 if(!a.complete||!b.complete)result.errors.push('Incomplete rendering or action sequence')
 if(!visual&&a.plan!==b.plan)result.errors.push('Use the same interaction plan and settings on both runs')
 if(a.failures)result.review.push(a.failures+' failure(s) in the baseline. Inspect the original report.')
@@ -17,6 +17,14 @@ if(b.failures)result.errors.push(b.failures+' failure(s) in the candidate. Inspe
 if(!a.steps&&!visual)result.review.push('No actions replayed. Control inventory cannot prove behavior.')
 const snapshots=[],images={},ids=new Set(a.views.map(key))
 const after=new Map(b.views.map(v=>[key(v),v]))
+async function imagesFor(id){
+  return Promise.all([left,right].map(async dir=>{
+    const data=await readFile(join(dir,id+'.png'))
+    const hash=digest(data)
+    images[hash]??=data.toString('base64')
+    return hash
+  }))
+}
 for(const before of a.views){
   const id=key(before)
   if(!/^\d+-\d+-\d+$/.test(id))throw Error('Invalid snapshot key')
@@ -30,12 +38,18 @@ for(const before of a.views){
     for(const level of ['errors','review']) for(const line of missing[level])result[level].push(id+' '+line)
   }
   result.matched++
-  const pair=await Promise.all([left,right].map(async dir=>{
-    const data=await readFile(join(dir,id+'.png'))
-    const hash=digest(data)
-    images[hash]??=data.toString('base64')
-    return hash
-  }))
+  const offsets=[...new Set([...(before.moments??[]),...(next.moments??[])])]
+  for(const at of offsets){
+    if(!Number.isInteger(at)||at<0||at>10000)throw Error('Invalid transition time')
+    const tap=id+'-at-'+at
+    if(!before.moments?.includes(at)||!next.moments?.includes(at)){
+      result.unmatched.push({id:tap,missing:before.moments?.includes(at)?'candidate':'baseline'})
+      continue
+    }
+    snapshots.push({id:tap,pair:await imagesFor(tap),at})
+    result.moments++
+  }
+  const pair=await imagesFor(id)
   const prior=snapshots.at(-1)
   if(prior?.size===before.width+'x'+before.height&&prior.last+1===before.stage&&
     pair.every((image,i)=>prior.pair[i]===image))prior.last=before.stage
@@ -72,7 +86,7 @@ const {frames,images}=FRAMES
 const menu=document.querySelector('select')
 for(const [i,f] of frames.entries()){
  const [w,h,s]=f.id.split('-')
- const label=f.last>+s?'Steps '+s+'–'+f.last:s==='0'?'Initial view':'Step '+s
+ const label=f.at!==undefined?'Step '+s+' · ~'+f.at+' ms':f.last>+s?'Steps '+s+'–'+f.last:s==='0'?'Initial view':'Step '+s
  menu.add(new Option(w+' × '+h+' · '+label,i))
 }
 function apply(){
@@ -87,5 +101,5 @@ buttons.forEach((button,n)=>button.onclick=()=>{
 </script></html>`.replaceAll('LABEL_A',labels[0]).replaceAll('LABEL_B',labels[1]).replace('FRAMES',JSON.stringify({frames:snapshots,images}))
   await writeFile(join(out,'compare.html'),html,{mode:0o600})
 }
-console.log(result.matched+' screen pairs. '+result.errors.length+' failures. '+result.review.length+' review items.')
+console.log(result.matched+' screen pairs. '+result.moments+' transition pairs. '+result.errors.length+' failures. '+result.review.length+' review items.')
 if(result.errors.length){console.error(result.errors.slice(0,8).join('\n'));process.exitCode=1}

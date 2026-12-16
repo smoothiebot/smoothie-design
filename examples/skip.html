@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hare Mail · Rooftop delivery</title>
+<style>
+:root{color-scheme:dark;--paper:#fff3d6;--night:#231a32;--sun:#ffb754}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);background:var(--night);font:17px/1.3 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:clamp(12px,3vw,40px)}
+header,footer,.mode,.progress{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin:0 0 18px}
+h1{word-spacing:.05em;font:italic 900 clamp(36px,5.65vw,77px)/.96 Georgia,serif;letter-spacing:-.065em;margin:0}
+h1::after{content:"";display:inline-block;background:currentColor;clip-path:polygon(0% 45%,100% 0,76% 47%,10% 61%,72% 55%,52% 83%,0% 69%);height:.55em;width:.61em;margin-left:.12em;vertical-align:baseline}
+.progress{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+#marks{display:flex;gap:5px}
+#marks i{display:block;width:14px;height:17px;background:#57445b;transform:skew(-12deg)}
+#marks .sent{background:var(--sun)}
+#street{display:block;width:100%;height:clamp(240px,min(45vw,57svh),560px);background:#e46b4d}
+footer{padding:18px 0 0;gap:24px}
+h2{font-size:clamp(21px,2.4vw,29px);margin:0;line-height:1.12;letter-spacing:-.035em}
+p{margin:5px 0 0;color:#e8ced0}
+#jump{min-width:26%;min-height:70px;background:var(--sun);color:var(--night);font:800 24px/1 system-ui;border:0;border-bottom:5px solid #c46035;border-radius:4px;cursor:pointer;touch-action:manipulation;letter-spacing:-.6px;user-select:none;-webkit-user-select:none}
+#jump:active{border-bottom-width:1px;transform:translateY(2px)}
+:focus-visible{outline:3px solid var(--paper);outline-offset:4px}
+.mode{justify-content:flex-start;margin-top:12px;min-height:44px;cursor:pointer;width:max-content;max-width:100%;font-size:15px;color:#e8ced0}
+input{margin:0;width:20px;height:20px;accent-color:var(--sun)}
+@media(max-width:680px){
+  main{padding:18px 16px}
+  #street{height:clamp(210px,min(79vw,44svh),435px)}
+  #marks{gap:3px}#marks i{width:8px;height:11px}
+  header{margin-bottom:14px}.progress{display:grid;gap:5px;text-align:right;font-size:15px;justify-items:end}
+  footer{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start;padding-top:14px}
+  p{font-size:16px;min-height:2.6em}#jump{width:100%}
+  footer>div{min-height:74px}.mode{margin-top:8px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  main{padding:8px 14px}h1{font-size:30px}header{margin-bottom:7px}
+  #street{height:calc(100svh - 172px);min-height:140px}
+  footer{display:flex;padding-top:8px;gap:12px}footer>div{min-height:0}
+  h2{font-size:19px}p{font-size:14px;min-height:0}#jump{min-height:52px;width:25%;font-size:19px}
+  .mode{margin-top:0}.progress{display:flex}
+}
+@media(prefers-reduced-motion:reduce){#jump:active{transform:none}}
+</style>
+<main>
+<header>
+<h1>Hare Mail</h1>
+<div class="progress"><div id="marks" aria-hidden="true"></div><span id="score">0 / 6 gaps</span></div>
+</header>
+<svg id="street" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img"
+  aria-label="A white courier hare with a red satchel crosses chimney tops at sunrise. Yellow stripes mark the jumping points.">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#ba4651"/><stop offset=".5" stop-color="#fa8555"/><stop offset="1" stop-color="#ffcc70"/>
+    </linearGradient>
+    <pattern id="stripes" width="16" height="9" patternUnits="userSpaceOnUse">
+      <path fill="#ffbd42" d="M2 9L7 0H16L11 9Z"/>
+    </pattern>
+    <g id="tower">
+      <path d="M-6 0L0 -67L6 0ZM-25 0V-18H-14V-34H14V-18H25V0Z"/>
+    </g>
+    <path id="swift" d="M0 0Q13 1 20 10Q25 3 38 4Q25 7 19 15Q11 5 0 0" fill="#66253b"/>
+    <g id="post">
+      <path fill="#241831" d="M-4 0V-112H4V0Z"/>
+      <path fill="#fff0be" stroke="#241831" stroke-width="5" d="M-20 -104H52V-57H-20Z"/>
+      <path fill="none" stroke="#942a2e" stroke-width="5" d="M-17 -101L16 -77L49 -101"/>
+    </g>
+  </defs>
+  <rect width="3200" height="440" fill="url(#sky)"/>
+  <g id="sun" fill="#ffe9a4">
+    <circle r="110"/>
+    <path d="M-292 23L-180 22L-221 16L-88 21L-51 28L-345 30ZM72 -37L178 -46L163 -41L243 -33L70 -31Z" opacity=".62"/>
+    <use href="#swift" x="-152" y="-72"/>
+    <use href="#swift" x="-196" y="-47"/>
+    <use href="#swift" x="-87" y="-37"/>
+  </g>
+  <g id="far" fill="#c45046"></g>
+  <g id="near" fill="#7b3448"></g>
+  <g id="roofs"></g>
+  <g id="hare">
+    <path id="tail" fill="#e84621" stroke="#481128" stroke-width="2" d="M-3 -38L-54 -41L-48 -34L-54 -28L0 -28Z"/>
+    <g fill="#fff6d9" stroke="#291a31" stroke-width="3" stroke-linejoin="round">
+      <circle cx="-24" cy="-24" r="8"/>
+      <path id="ears" d="M6 -43C-32 -57 -30 -85 -7 -65L14 -49C-3 -87 17 -94 19 -48Z"/>
+      <path d="M21 -27Q18 -5 -6 -6C-32 -6 -27 -34 -5 -36C-2 -59 25 -56 29 -39Q38 -34 27 -29Z"/>
+      <path id="paw" d="M-9 -23Q-25 -24 -17 -4L4 -2Q7 -9 -5 -10" />
+      <path id="leg" d="M11 -19L16 -3L28 -3Q29 -9 21 -10L20 -20"/>
+    </g>
+    <circle fill="#241831" cx="20" cy="-42" r="3"/>
+    <path stroke="#241831" stroke-width="4" d="M29 -37H32"/>
+    <g transform="rotate(12)" stroke="#291a31" stroke-width="2">
+      <rect x="-22" y="-40" width="23" height="19" rx="2" fill="#e44825"/>
+      <path d="M-21 -38L-11 -30L0 -38" fill="none"/>
+    </g>
+  </g>
+</svg>
+<footer>
+<div role="status" aria-atomic="true"><h2 id="status">Catch the morning post.</h2><p id="help">Jump from each striped edge. Tap Hop or press Space.</p></div>
+<button id="jump">Hop</button>
+</footer>
+<label class="mode"><input type="checkbox" id="calm">Step by step, without a timer</label>
+</main>
+<script id="course">
+// A single simulation step represents 1/120 second. Positions are in scene units.
+function course(){
+  const edges=[40,258,454,622,840,1028]
+  const state={}
+  function reset(){
+    Object.assign(state,{phase:'ready',tick:0,x:0,y:0,roof:0,flight:0,landed:-30,
+      jumpFrom:0,queuedUntil:-1,jumps:0})
+  }
+  reset()
+  function jump(){
+    state.flight=1
+    state.jumpFrom=state.y
+    state.queuedUntil=-1
+    state.jumps++
+  }
+  function press(){
+    if(['missed','done'].includes(state.phase)){reset();return}
+    state.phase='running'
+    if(!state.flight && state.x<=edges[state.roof]+20)jump()
+    else if(state.flight)state.queuedUntil=state.tick+12
+  }
+  function step(){
+    if(state.phase!=='running')return
+    state.tick++
+    state.x+=2
+    const edge=edges[state.roof]
+    if(state.flight){
+      const t=state.flight++ / 72
+      state.y=state.jumpFrom*(1-t) + 396*t*(1-t)
+      if(t>=1){
+        state.flight=0
+        const target=edge+86
+        if(state.x<target||state.x>(edges[state.roof+1]??Infinity)){
+          state.phase='missed'
+          return
+        }
+        state.landed=state.tick
+        state.roof++
+        if(state.roof===edges.length)state.phase='done'
+        else if(state.queuedUntil>=state.tick)jump()
+      }
+    }else if(state.x>edge){
+      const fall=(state.x-edge)/2
+      state.y=-.075*fall*fall
+      if(fall>=25)state.phase='missed'
+    }
+  }
+  function advance(){
+    if(state.phase==='done'){reset();return}
+    state.roof++
+    state.x=edges[state.roof-1]+120
+    state.y=0
+    state.phase=state.roof===edges.length?'done':'walking'
+  }
+  return {state,edges,step,press,reset,advance}
+}
+</script>
+<script>
+const byId=id=>document.getElementById(id)
+const game=course(),{edges,state:s}=game
+const scene=byId('street'),button=byId('jump'),calm=byId('calm')
+const motion=matchMedia('(prefers-reduced-motion:reduce)')
+calm.checked=motion.matches
+const rect=(x,y,w,h,color='currentColor')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'"/>'
+function city(id,tint,haze){
+  let blocks='',n=0
+  for(let x=-600;x<4000;){
+    const w=41+(n*101%64)
+    const y=(n*59%97)+haze
+    blocks+=rect(x,y,w,450,tint)
+    blocks+=rect(x+5,y-13,w*.46,16,tint)
+    if(n%7===0)blocks+='<use href="#tower" x="'+(x+30)+'" y="'+y+'"/>'
+    for(let i=7;i<w-8;i+=14)for(let j=y+13;j<440;j+=21)
+      if((i+j+n)%5===0)blocks+=rect(x+i,j,6,10,'#ffc273')
+    x+=w+4
+    n++
+  }
+  byId(id).innerHTML=blocks
+}
+city('far','#c45046',158)
+city('near','#7b3448',225)
+let art=''
+for(let i=0;i<=edges.length;i++){
+  const start=i===0?-480:edges[i-1]+86,end=edges[i]??2600
+  art+=rect(start,316,end-start,140,'#241831')
+  art+=rect(start-4,317,end-start+8,7,'#42203a')
+  art+=rect(start,313,end-start,4,'#ffdda0')
+  if(i<edges.length)art+=rect(end-54,313,54,9,'url(#stripes)')
+  for(let x=start+15;x<end-20;x+=38){
+    art+=rect(x,351,23,43,'#49243c')
+    art+=rect(x+2,354,19,39,(x+i)%4===0?'#f48558':'#361d36')
+    art+=rect(x+9,354,3,39,'#241831')+rect(x,368,23,4,'#241831')
+  }
+}
+art+='<use href="#post" x="'+(edges.at(-1)+180)+'" y="316"/>'
+byId('roofs').innerHTML=art
+byId('marks').innerHTML='<i></i>'.repeat(edges.length)
+let anchor=0
+function layout(){
+  const width=440*scene.clientWidth/scene.clientHeight
+  anchor=Math.max(95,width*.28)
+  scene.setAttribute('viewBox','0 0 '+width+' 440')
+  byId('sun').setAttribute('transform','translate('+width*.71+' 157)')
+  draw()
+}
+const set=(id,transform)=>byId(id).setAttribute('transform',transform)
+let label=''
+function draw(){
+  const key=s.phase+s.roof+calm.checked
+  if(label!==key){
+    label=key
+    const copy={
+      ready:['Catch the morning post.',calm.checked?'Take one gap per press. There’s no rush.':'Jump from each striped edge. Tap Hop or press Space.','Hop'],
+      running:['Keep going!','Jump from the striped edge of each roof.','Hop'],
+      walking:['Parcel in transit.','Gap '+s.roof+' crossed. Hop again when ready.','Hop'],
+      missed:['Missed the roof.','You crossed '+s.roof+' of 6 gaps. Wait for the stripes.','Reset'],
+      done:['Mail delivered!','All six gaps crossed. Right on time.','Play again']
+    }[s.phase]
+    byId('status').textContent=copy[0]
+    byId('help').textContent=copy[1]
+    button.textContent=copy[2]
+    byId('score').textContent=s.roof+' / 6 gaps'
+    Array.from(byId('marks').children).forEach((el,i)=>el.classList.toggle('sent',i<s.roof))
+  }
+  const run=s.phase==='running',air=s.flight>0
+  const stride=run&&!air?Math.sin(s.tick*.19):0
+  const squash=run&&!air?Math.max(0,1-(s.tick-s.landed)/12):0
+  const k=1-.19*squash+.045*stride
+  set('hare','translate('+anchor+' '+(315-s.y)+') scale('+(1/k)+' '+k+')')
+  set('roofs','translate('+(anchor-s.x)+' 0)')
+  set('near','translate('+(-.42*s.x)+' 0)')
+  set('far','translate('+(-.14*s.x)+' 0)')
+  set('paw','rotate('+(air?40:27*stride)+' -13 -16)')
+  set('leg','rotate('+(air?-40:-25*stride)+' 15 -17)')
+  set('ears','rotate('+(air?-22:4*stride)+' 11 -43)')
+  set('tail','rotate('+(run?Math.sin(s.tick*.17)*10:5)+' 0 -32)')
+}
+let tick=0,last=0,elapsed=0
+function cancel(){
+  cancelAnimationFrame(tick)
+  tick=0
+  elapsed=0
+}
+function loop(now){
+  elapsed+=Math.max(0,Math.min(100,now-last))*120/1000
+  last=now
+  while(elapsed>=1){game.step();elapsed--}
+  draw()
+  if(s.phase==='running')tick=requestAnimationFrame(loop)
+  else cancel()
+}
+function press(){
+  if(calm.checked)game.advance()
+  else game.press()
+  draw()
+  if(s.phase==='running'&&!tick){last=performance.now();tick=requestAnimationFrame(loop)}
+}
+function reset(){
+  cancel()
+  game.reset()
+  draw()
+}
+button.addEventListener('click',press)
+document.addEventListener('keydown',event=>{
+  if(event.altKey||event.metaKey||event.ctrlKey||event.isComposing||event.target===calm)return
+  if(event.code==='Space'||(event.key==='Enter'&&event.target===button)){
+    event.preventDefault()
+    if(!event.repeat)press()
+  }
+})
+calm.onchange=reset
+motion.onchange=()=>{calm.checked=motion.matches;reset()}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&s.phase==='running')cancel()
+  else if(!document.hidden&&s.phase==='running'&&!tick){
+    last=performance.now()
+    tick=requestAnimationFrame(loop)
+  }
+})
+new ResizeObserver(layout).observe(scene)
+layout()
+</script>
+</html>

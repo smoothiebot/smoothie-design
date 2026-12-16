@@ -1,0 +1,6 @@
+[
+  {"at":0,"id":"proof","caption":"The two plates are out of register."},
+  {"at":0.75,"id":"guide","caption":"Use the outer crosses as a fixed reference."},
+  {"at":1.5,"id":"align","caption":"Move the second plate until the marks coincide."},
+  {"at":2.75,"id":"inspect","caption":"One dark outline. The edges now agree."}
+]

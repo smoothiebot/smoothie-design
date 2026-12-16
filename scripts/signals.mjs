@@ -65,6 +65,26 @@ export function observeDesign() {
       note('creative','repeated-panels',el,alike+' panels repeat an identical content structure','Can one real demonstration replace the interchangeable claims? Preserve parallel units when people compare them.')
     }
   }
+  // The layout font size can be misleading once a slide or diagram is scaled.
+  let smallest
+  for(const el of visible){
+    if(!directText(el)||!el.closest('[data-slide],svg'))continue
+    const rect=el.getBoundingClientRect()
+    if(rect.bottom<=0||rect.right<=0||rect.top>=innerHeight||rect.left>=innerWidth)continue
+    let scale
+    if(el instanceof SVGTextContentElement){
+      const matrix=el.getScreenCTM()
+      if(matrix)scale=Math.hypot(matrix.c,matrix.d)
+    }else if(el instanceof HTMLElement&&el.offsetHeight>0){
+      scale=rect.height/el.offsetHeight
+    }
+    const nominal=parseFloat(getComputedStyle(el).fontSize)
+    const size=scale*nominal
+    if(scale>0&&scale<.85&&size<12&&(!smallest||size<smallest.size))smallest={el,nominal,size}
+  }
+  if(smallest)note('review','scaled-text',smallest.el,
+    'Fitting reduces '+Number(smallest.nominal.toFixed(1))+'px type to about '+smallest.size.toFixed(1)+'px here',
+    'Read the consequential labels at final size. Try a direct annotation, a detail view or a readable companion. A thumbnail can stay small.')
   const heading=lead&&getComputedStyle(lead)
   const size=lead?parseFloat(heading.fontSize):0
   const text=lead?.innerText?.trim()||''

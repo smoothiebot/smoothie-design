@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Earshot · Estuary sound walks</title>
+<style>
+:root{--measure:37ch;--space:22px;--horizon:47%;--ink:#142b37;--stock:#f8f1dc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--stock);color:var(--ink);font:16px/1.4 Arial,sans-serif}
+main{min-height:100svh;display:grid;grid-template-columns:49% 1fr}
+.poster{position:relative;background:#ffb959;overflow:hidden;min-width:0}
+svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+figure{position:absolute;inset:0;margin:0}
+.copy{padding:clamp(22px,4.1vw,88px);display:flex;flex-direction:column;justify-content:center;max-width:56rem}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid;padding-bottom:14px;gap:12px}
+header b{font:bold 29px/1 Georgia,serif;letter-spacing:-1.5px}
+header span{font-size:15px}
+h1{font:normal clamp(3.5rem,6.65vw,9rem)/.94 Georgia,serif;letter-spacing:-.064em;margin:.47em 0 .22em;text-wrap:balance}
+p{margin:0}
+.intro{font:clamp(18px,1.5vw,23px)/1.45 Georgia,serif;max-width:var(--measure)}
+form{margin:calc(var(--space) * 1.5) 0 0}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+legend{display:block;font-size:14px;padding:0 0 9px}
+label{display:grid;align-items:center;grid-template-columns:61px 1fr auto;column-gap:12px;border-top:1px solid #142b3770;padding:calc(var(--space)*.64) 0;cursor:pointer;font-variant-numeric:tabular-nums}
+label span{display:flex;gap:4px 10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+label b{font-size:19px;letter-spacing:-.4px}
+label small{font-size:14px}
+input{appearance:none;border:1.5px solid currentColor;color:inherit;border-radius:50%;margin:0;width:22px;height:22px}
+input:checked{background:radial-gradient(circle,var(--ink) 48%,transparent 51%)}
+label:has(:checked) b{text-decoration:underline;text-decoration-color:#d65034;text-decoration-thickness:3px;text-underline-offset:4px}
+button{padding:16px 20px;background:var(--ink);color:var(--stock);font:600 17px/1.2 Arial,sans-serif;width:100%;border:0;margin:12px 0 0;cursor:pointer}
+:focus-visible{outline:3px solid #b93719;outline-offset:4px}
+output{display:block;min-height:3em;padding-top:12px;font-size:15px}
+@media(max-width:840px){
+  main{display:block}
+  .poster{height:clamp(215px,33svh,400px)}
+  .copy{max-width:640px;margin:auto;padding:22px 6vw 12px}
+  h1{font-size:clamp(44px,9vw,64px);margin:22px 0 12px}
+  header b{font-size:24px}
+  header span{font-size:14px}
+  form{margin-top:var(--space)}
+  label{padding:calc(var(--space)*.5) 0;grid-template-columns:46px 1fr 24px;gap:8px}
+  label b{font-size:17px}
+  label small{font-size:13px}
+}
+</style>
+<main>
+  <div class="poster">
+    <figure>
+      <svg aria-label="A heron steps through copper light and the ripples of the salt marsh" role="img" viewBox="0 0 660 900" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sunrise" x2="0" y2="1">
+            <stop stop-color="#e6583d"/><stop offset=".46" stop-color="#ffb754"/><stop offset="1" stop-color="#fce399"/>
+          </linearGradient>
+          <pattern id="hatch" width="6" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path d="M0 0V8" stroke="#132e39" stroke-width="2"/>
+          </pattern>
+          <pattern id="reed" width="12" height="10" patternUnits="userSpaceOnUse">
+            <path d="M0 3Q4 1 9 3" fill="none" stroke="#ffcf6d" stroke-width="1.6"/>
+          </pattern>
+        </defs>
+        <path fill="url(#sunrise)" d="M0 0H660V900H0z"/>
+        <circle cx="413" cy="348" r="178" fill="#ffe8a5"/>
+        <path d="M-12 426Q72 403 123 417T232 420Q390 442 502 408Q598 377 685 384V500H-12Z" fill="#bb4833"/>
+        <path d="M0 425Q117 399 213 441Q465 492 660 404V720L0 702Z" fill="url(#hatch)"/>
+        <path fill="#f59544" d="M0 454H660V900H0Z"/>
+        <g id="water"></g>
+        <g fill="#112d37">
+          <path d="M0 462L127 460 74 454Q158 449 252 454L140 445 146 418 142 435 123 425 130 447 94 433 119 448 68 437 23 411 45 443 0 428Z"/>
+          <path d="M660 424Q572 433 520 440L601 444 480 452 660 455Z"/>
+          <path d="M86 78Q156 76 201 121Q217 65 268 55Q228 78 206 142Q150 88 86 78M284 163Q307 153 347 181Q354 163 390 157L350 188Z"/>
+          <path d="M326 470L303 579 275 686 254 690 279 692 319 578 341 477Z"/>
+          <path d="M382 471L391 572 334 636 352 640 382 639 346 632 406 575 401 463Z"/>
+          <path d="M83 547C171 490 185 412 300 400Q376 391 420 427
+            C386 385 310 350 354 286C375 255 411 242 455 265L581 270 459 283
+            Q396 269 390 310Q386 337 434 377C529 468 397 532 271 495Q220 504 83 547Z"/>
+          <path d="M404 255Q355 230 313 246Q356 232 376 243L328 228Q371 231 426 251Z"/>
+        </g>
+        <path d="M458 267L583 270 458 278Z" fill="#e54826"/>
+        <path d="M414 251Q430 248 453 262Q410 251 388 278Q349 319 407 367Q453 405 457 430Q445 401 393 365Q306 300 414 251" fill="#fff2ba"/>
+        <circle cx="433" cy="265" r="7" fill="#ffd95f"/><circle cx="434" cy="265" r="3"/>
+        <path d="M164 510Q287 351 389 435Q293 407 250 479L270 460 248 486Z" fill="#236366"/>
+        <path d="M163 510Q278 396 358 433L279 459Z" fill="url(#reed)"/>
+        <path d="M91 547 270 469 149 534 166 519Z" fill="#102c39"/>
+        <g id="feathers" stroke="#f8c96e" stroke-linecap="round" stroke-width="1.5" fill="none"></g>
+        <path d="M0 760Q128 678 307 736T660 716V900H0Z" fill="#165356"/>
+        <path d="M0 800Q221 717 418 823Q514 840 660 760V900H0Z" fill="#102c39"/>
+        <g id="grass" stroke-linecap="round"></g>
+      </svg>
+    </figure>
+  </div>
+  <section class="copy">
+    <header><b>Earshot</b><span>Sunday 18 May · East Quay</span></header>
+    <h1>Listen to the estuary</h1>
+    <p class="intro">Take a guided walk from the ferry steps. Each departure follows a different sound across the water.</p>
+    <form>
+      <fieldset>
+        <legend>Choose a departure</legend>
+        <label><time>06:15</time><span><b>Reed chorus</b><small>45 min</small></span><input type="radio" name="walk" value="0" checked></label>
+        <label><time>11:30</time><span><b>Hull &amp; rope</b><small>30 min</small></span><input type="radio" name="walk" value="1"></label>
+        <label><time>17:10</time><span><b>Bell buoy</b><small>60 min</small></span><input type="radio" name="walk" value="2"></label>
+      </fieldset>
+      <button type="button">Save 06:15 to my plan</button>
+      <output aria-live="polite">Free. Meet at the ferry steps ten minutes early.</output>
+    </form>
+  </section>
+</main>
+<script>
+// Cut lines run in different directions for water, feathers and reeds.
+let seed=414
+function rand(){seed=(seed*48271)%2147483647;return seed/2147483647}
+function ink(layer,d,color,width){
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+  for(const [k,v] of Object.entries({d,stroke:color,'stroke-width':width,fill:'none'}))path.setAttribute(k,v)
+  document.getElementById(layer).append(path)
+}
+for(let n=0;n<310;n++){
+  const x=rand()*735-75,y=455+rand()*445,w=6+rand()*96
+  const glint=Math.abs(x+w/2-413)<rand()*149
+  ink('water','M'+x+' '+y+'l'+w+' '+(rand()*3-1.5),glint?'#ffe9a7':rand()<.56?'#bc462b':'#153a43',1+rand()*4)
+}
+for(let j=0;j<15;j++){
+  ink('feathers','M'+(365-6*j)+' '+(432+1.6*j)+'q-18 1 -39 10','#f2b966',1.4)
+}
+for(let j=0;j<88;j++){
+  const side=rand()<.5?1:-1,x=side===1?rand()*233:660-rand()*188
+  const tall=160+rand()*245-Math.min(x,660-x)*1.09
+  ink('grass','M'+x+' 920q0 -'+(.7*tall)+' '+(side*(rand()*160-98))+' -'+tall,rand()<.22?'#20666a':'#102c39',2+rand()*6)
+}
+function crop(){
+  const art=document.querySelector('svg')
+  const mobile=matchMedia('(max-width: 840px)').matches
+  const ratio=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--horizon'))/100
+  if(!art.clientWidth||!art.clientHeight)return
+  const visible=Math.min(900,660*art.clientHeight/art.clientWidth)
+  const y=(900-visible)*ratio
+  art.setAttribute('viewBox',mobile?'0 '+y+' 660 '+visible:'0 0 660 900')
+}
+new ResizeObserver(crop).observe(document.querySelector('svg'))
+new MutationObserver(crop).observe(document.documentElement,{attributes:true,attributeFilter:['style']})
+crop()
+</script>
+<script id="plan">
+const form=document.querySelector('form'),button=form.querySelector('button'),message=form.querySelector('output')
+const entries=[...form.querySelectorAll('label')]
+const key='earshot-sunday'
+let saved=-1
+try{const cached=sessionStorage.getItem(key);if(cached!==null&&/^[012]$/.test(cached))saved=Number(cached)}catch{}
+if(saved>=0)form.elements.walk.value=String(saved)
+function refresh(){
+  const index=Number(form.elements.walk.value)
+  const time=entries[index].querySelector('time').textContent
+  button.textContent=saved===index?'Remove '+time+' from my plan':(saved<0?'Save '+time+' to my plan':'Switch to '+time)
+  message.textContent=saved<0?'Free. Meet at the ferry steps ten minutes early.':
+    entries[saved].querySelector('b').textContent+' saved. Meet at the ferry steps at '+['06:05','11:20','17:00'][saved]+'.'
+}
+form.oninput=refresh
+button.onclick=event=>{
+  event.preventDefault()
+  const index=Number(form.elements.walk.value)
+  saved=index===saved?-1:index
+  refresh()
+  try{
+    if(saved<0)sessionStorage.removeItem(key)
+    else sessionStorage.setItem(key,String(saved))
+  }catch{if(saved>=0)message.textContent+=' Only on this page.'}
+}
+refresh()
+</script>
+</html>
