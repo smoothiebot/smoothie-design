@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Compare two readings</title>
+<title>Compare two layouts</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,sans-serif;background:#eeede9;color:#262521}
@@ -38,7 +38,7 @@ header a{color:#095767;padding-block:11px}
 @media(max-width:850px){.panels{display:grid;grid-template-columns:minmax(0,1fr)}.actions{padding:8px}h2{flex-basis:100%}.knobs{font-size:14px}}
 @media(max-width:440px){button,select,.upload{font-size:14px;padding:9px}header{padding:12px}.knobs label{grid-template-columns:7em 1fr 4em}}
 </style>
-<header><h1>Compare two readings</h1><a href="studio.html?study=light" target="_blank" rel="noopener noreferrer">Study light and water ↗</a><button id="reset">Reset both</button></header>
+<header><h1>Compare two layouts</h1><a href="studio.html?study=light" target="_blank" rel="noopener noreferrer">Study light and water ↗</a><button id="reset">Reset both</button></header>
 <main>
   <div class="tools">
     <fieldset><legend class="sr">Show</legend>
@@ -53,7 +53,7 @@ header a{color:#095767;padding-block:11px}
   <label class="time" hidden>Scene time<input type="range" min="0" max="8" step=".05" value="2.8" aria-label="Scene time"><output>2.80 s</output></label>
   <div role="alert" class="status"></div>
   <div class="panels"></div>
-  <p>Try the same departure in both layouts. On the phone, adjust the framing or the row spacing. For your own work, open trusted self-contained HTML with numeric CSS properties. Saving keeps the original page and its chosen CSS values. Preview storage is isolated. Reopen your saved file to check persistence.</p>
+  <p>Find the 11:30 walk in both layouts. Switch to Phone and try changing the crop or row spacing. To test your own page, open a trusted, self-contained HTML file. Save HTML keeps your CSS changes. Reopen the saved file to check whether your selections survive a reload.</p>
 </main>
 <script src="sources.js"></script>
 <script>
@@ -68,7 +68,7 @@ if(lighting){
   document.querySelector('.time').hidden=false
   size.add(new Option('Film · 960 × 540','960,540',true,true),0)
   size.value='960,540'
-  document.querySelector('main > p').textContent='Same camera and instant. Only the wave height differs at first. Look at the reflected tower, then turn the beam down or scrub across the sunlit water. Values are relative to the original scene, where 1 is full strength. Save HTML exports the complete loop with your settings. The playhead stays here. WebGL 2 is required to compare the moving scene.'
+  document.querySelector('main > p').textContent='Both views start at the same moment with different wave heights. Drag Scene time and watch the tower’s reflection. Set a control to 1 to restore its original value. Save HTML exports the full loop with your settings. Playback requires WebGL 2.'
 }
 const define={
   measure:['Text measure',19,60,1,'ch'], space:['Row spacing',10,44,1,'px'],

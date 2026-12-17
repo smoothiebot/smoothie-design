@@ -46,7 +46,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:22px;font:15px/
 </style>
 <header>
   <h1>Working examples</h1>
-  <p>Open an example to try it. Choose “Read source” to see the HTML, CSS and JavaScript behind it.</p>
+  <p>Open any of the 12 examples to try it offline. Choose “Read source” to see its HTML, CSS and JavaScript.</p>
 </header>
 <nav aria-label="Find a study">
   <input type="search" aria-label="Search examples" placeholder="Search by subject or technique">
@@ -72,18 +72,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:22px;font:15px/
 <script src="sources.js"></script>
 <script>
 const works=[
-  ['rattle','Rattle','Interaction','Start the beat and take out the snare. The waveform changes with the sound. On a phone, switch between two banks of eight pads to keep the buttons within reach.','music drums rhythm sequencer audio synth web audio pad wav instrument mobile hardware sound'],
-  ['impressions','Impressions','Interaction','Drag across the pink sky in two prints of The Great Wave. The scans have different margins. Aligning the wave lets you watch the ink change without losing your place.','art print detail zoom Hokusai Japan slider compare museum woodblock editorial'],
-  ['caterwaul','Caterwaul','Interaction','Pick Patio Static and Polaroid Kid, then try Hot Wire Club. One set cuts into both. The schedule shows the time you would miss before you give up either pick.','live festival music bands timetable schedule conflict events planner responsive mobile lineup grid data'],
-  ['estuary','An invitation to listen','Interaction','An illustrated poster for three guided walks. Save a walk here, then compare the timetable next door.','editorial illustration sunrise crop mobile nature sound walk svg'],
-  ['departures','Which walk fits?','Interaction','The same three walks, ordered by departure. Check when you’ll get back and tap the row to save a spot. The waveforms are illustrations.','timetable list phone data waveform sound walk mobile'],
-  ['beacon','The last crossing','Motion','A fixed horizon makes the searching beam and returning waves legible. Pause on the glint. A moving surface behind small type would compete with reading. The still works without WebGL.','webgl 3d lighting water ocean shader reflections sky environment fog camera motion loop'],
-  ['register','Two inks, one impression','Motion','Slide the second printing plate into place. The crosses show when the two plates line up, even after the colored fringe gets hard to see.','print animation soundtrack audio timing cue narration sync pause motion'],
-  ['blue-stair','One cue ahead','Interaction','A stage operator needs the next cue and a way to recover from an early advance. A producer planning the show needs more of the running order visible for comparison.','production dashboard undo operations desk responsive dark'],
-  ['seed-exchange','On the packing table','Page','Change a packet count before printing. Input belongs on screen and the result belongs on the sheet. A live stockroom needs a shared data source and conflict handling.','editorial print inventory document form utility'],
-  ['skip','Hare Mail','Interaction','A striped edge gives the courier a departure cue. The feet and scarf change at takeoff. The input stays put. Try six jumps, then the untimed route. Grace after an edge helps here and could unfairly affect a timed contest.','game feel movement buffering coyote time grace parallax touch running hop keyboard state machine'],
-  ['folding','A single fold','Page','The orange mark tells you which face of the sheet survives a fold. Use the overview to jump. Simple pieces remain editable in PowerPoint. Fine textures would need another export path.','presentation slides deck overview native powerpoint pdf print teaching'],
-  ['orbit','A line remembers','Motion','A persistent trail lets the eye connect previous positions. Compare the outer arc to the moving tip. Clearing a frame too early would erase the curve.','motion trail drawing geometry svg loop timing']
+  ['rattle','Rattle','Interaction','Press Play and tap the lit snare pads. Listen for the gap in the beat, then save your loop as a WAV file.','music drums rhythm sequencer audio synth web audio pad wav instrument mobile hardware sound'],
+  ['impressions','Impressions','Interaction','Drag the divider across Mount Fuji in two prints of Hokusai’s Great Wave. Watch the sky behind the summit change from pink to a dark band of ink.','art print detail zoom Hokusai Japan slider compare museum woodblock editorial'],
+  ['caterwaul','Caterwaul','Interaction','Can you catch Hot Wire Club between Patio Static and Polaroid Kid? Pick the other two sets first to see how much of each you’d miss.','live festival music bands timetable schedule conflict events planner responsive mobile lineup grid data'],
+  ['estuary','An invitation to listen','Interaction','Choose a sound walk from the illustrated poster. Save Reed chorus to find out when to meet at the ferry steps.','editorial illustration sunrise crop mobile nature sound walk svg'],
+  ['departures','Which walk fits?','Interaction','Which of the three sound walks gets you back by noon? The timetable lists each finish time beside the departure. The waveforms are illustrations.','timetable list phone data waveform sound walk mobile'],
+  ['beacon','The last crossing','Motion','Watch the beam sweep across the waves. Pause when it points toward you and look for the reflection below the tower. A still image appears if WebGL 2 is unavailable.','webgl 3d lighting water ocean shader reflections sky environment fog camera motion loop'],
+  ['register','Two inks, one impression','Motion','Watch the red printing plate slide over the blue one. When the four crosses line up, the colored fringe around the letters disappears.','print animation soundtrack audio timing cue narration sync pause motion'],
+  ['blue-stair','One cue ahead','Interaction','Press Advance cue twice, as if you’d skipped a cue during a show. Use Undo to get back to the one you missed.','production dashboard undo operations desk responsive dark'],
+  ['seed-exchange','On the packing table','Page','Change the lupine count from nine packets to two. Lupine moves ahead of bee balm on the packing list. Open the print preview to see the sheet without the form.','editorial print inventory document form utility'],
+  ['skip','Hare Mail','Interaction','Press Space or tap Hop as the courier reaches each striped edge. To take the jumps at your own pace, choose the untimed route.','game feel movement buffering coyote time grace parallax touch running hop keyboard state machine'],
+  ['folding','A single fold','Page','Place the printed side face down and fold the left third to the right. The orange circle should face you.','presentation slides deck overview native powerpoint pdf print teaching'],
+  ['orbit','A line remembers','Motion','Two rotating arms draw a five-petal curve. Follow the yellow tip through one turn and watch the pink trail fade behind it.','motion trail drawing geometry svg loop timing']
 ]
 const main=document.querySelector('main'),query=document.querySelector('input'),medium=document.querySelector('select')
 const modal=document.querySelector('dialog'),content=modal.querySelector('pre')

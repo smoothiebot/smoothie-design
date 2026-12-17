@@ -47,7 +47,7 @@ test('The comparison ships exact, readable originals and edits a live page witho
       const dest=join(out,'standalone.html')
       await (await pending).saveAs(dest)
       const source=await readFile(dest,'utf8')
-      assert.doesNotMatch(source,/postMessage|receive\(|Compare two readings|slider|iframe/)
+      assert.doesNotMatch(source,/postMessage|receive\(|Compare two (?:readings|layouts)|slider|iframe/)
       assert.match(source,/--measure:25ch!important/)
       await page.locator('#reset').press('Enter')
       await page.locator('input[type=file]').first().setInputFiles('examples/departures.html')

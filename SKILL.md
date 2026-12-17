@@ -1,6 +1,6 @@
 ---
 name: smoothie-design
-description: Primary skill for original visual design, implementation, redesign and critique. Use for websites, production frontends, apps, dashboards, charts, prototypes, games, brands, campaigns, editorial, presentations, editable PowerPoint, 3D scenes, motion, GIF and video. Covers upscaling, anti-aliasing, visual fidelity and motion artifacts. Includes an offline example gallery, responsive and accessibility checks, visual comparisons and interaction testing.
+description: Use Smoothie Design to build or review websites, apps, dashboards, charts, games and 3D scenes. Design brand identities, campaigns, editorial layouts and editable PowerPoint slides. Animate scenes and export GIFs or video. Test interactions and accessibility, compare layouts, and diagnose blur, aliasing or flicker when resizing images or rendering motion.
 ---
 
 # Smoothie Design

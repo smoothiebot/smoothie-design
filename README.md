@@ -1,60 +1,68 @@
 # Smoothie Design
 
-A design skill for **Codex** and **Claude Code**. Use it to build websites and apps, make editable slide decks, or create animations.
+Smoothie Design is a skill for Codex and Claude Code. Use it to build and test websites and apps, make editable PowerPoint slides, or animate a scene.
 
 [Download Smoothie Design 3.2.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.2.0/smoothie-design-3.2.0.zip) · [Install](#install) · [Examples](#examples)
 
-![Rattle drum machine showing four rows of pads and the waveform of a beat](gallery/images/rattle.png)
+The ZIP includes 12 examples you can run offline. Unzip it and open `gallery/index.html` in your browser. Each example includes its source code.
 
-**Rattle** is a drum machine. Open `examples/rattle.html` from the ZIP, hit Play, and take out the snare. Save the loop as a WAV file. [View source](examples/rattle.html)
+![Rattle drum machine with four rows of 16 pads and a waveform above them](gallery/images/rattle.png)
+
+**Rattle** plays a drum loop. Open `examples/rattle.html`, press **Play**, then tap pads 5 and 13 in the snare row. You’ll hear the backbeat drop out. **Save WAV** exports one bar with your edits. [View source](examples/rattle.html)
 
 ## Install
 
-Unzip the download and copy the `smoothie-design` folder into the directory for your app. Create the directory if needed.
+Copy the entire `smoothie-design` folder from the ZIP into the directory for your app. Create the directory if needed.
 
-- **Codex**<br>`~/.agents/skills/`
-- **Claude Code**<br>`~/.claude/skills/`
+| App | Where to put the folder |
+| --- | --- |
+| Codex | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` |
 
 Start a new session and try this prompt.
 
-> Use Smoothie Design to add a mute button to each drum in Rattle. Let me drop the kick for a bar, then bring it back without losing the pattern.
+> Use Smoothie Design to make a copy of Rattle in my project. Add a mute button to each drum so I can silence the snare for a bar without erasing the pattern. Check that the WAV sounds like what I hear during playback.
 
 ## Examples
 
-Open `gallery/index.html` from the ZIP to try all 12 examples offline. You can skip installation if you just want to play with them.
-
 ### Caterwaul
 
-![Caterwaul festival timetable with two sets picked and overlapping minutes marked on the other stages](gallery/images/caterwaul.png)
+![Caterwaul festival schedule with two saved sets and their overlaps marked on the other stages](gallery/images/caterwaul.png)
 
-Build a schedule across three stages. Save Patio Static and Polaroid Kid, then try Hot Wire Club. The middle set overlaps the other two by 30 and 10 minutes. You can see what you’d miss before switching. [View source](examples/caterwaul.html)
+Pick Patio Static and Polaroid Kid, then select Hot Wire Club. You’d miss the last 30 minutes of Patio Static and the first 10 minutes of Polaroid Kid. Caterwaul shows both conflicts before you change your picks. [View source](examples/caterwaul.html)
 
 ### Impressions
 
-![A movable divider reveals a pink sky in one impression of Hokusai’s Great Wave and a darker horizon in the other](gallery/images/impressions.png)
+![Two prints of Hokusai’s Great Wave aligned at Mount Fuji, with a pink sky on one side and a dark band on the other](gallery/images/impressions.png)
 
-Compare two prints of Hokusai’s *Great Wave*. Drag across Mount Fuji to see the dark band behind the summit disappear. Zoom in to find the crew tucked into the boats. [View source](examples/impressions.html)
+Choose **Mount Fuji** and drag the divider across the summit. A dark band of ink appears behind the mountain in one print. Choose **Crew** for a closer look at the people in the boats. [View source](examples/impressions.html)
 
 Both prints come from the [Art Institute of Chicago’s public domain collection](references/studies.md).
 
 ## Optional tools
 
-For browser tests and exports, install Node.js 20 or later and Chrome or Playwright Chromium. Motion exports and the full test suite also need FFmpeg and FFprobe.
+The gallery and written guides work without installing anything. To run the [PNG tools](references/fidelity/artifact-detection.md), install Node.js 20 or later. Browser tests and slide exports also need Chrome or Playwright Chromium. For motion exports and the full test suite, add FFmpeg and FFprobe.
 
-Run these commands from the `smoothie-design` folder.
+From the `smoothie-design` folder, install the dependencies and run the tests.
 
 ```sh
 npm ci --ignore-scripts
 npm test
 ```
 
-For [rendering and fidelity](references/fidelity/index.md), try `node scripts/ideas.mjs "shimmer"`. The [PNG tools](references/fidelity/artifact-detection.md) reduce supersampled renders, compare two images and locate changes that reverse between frames.
+If a thin line flickers in an animation, search the [rendering guide](references/fidelity/index.md) with `node scripts/ideas.mjs "shimmer"`. To find where the change happens, compare three consecutive PNG frames.
+
+```sh
+node scripts/fidelity.mjs motion frame-10.png frame-11.png frame-12.png
+```
+
+The report points to the area that changed most in the middle frame and then changed back. Watch that part of the clip to distinguish flicker from a passing object.
 
 Use trusted local files. Screenshots and reports can contain private information. Keep them out of the repository. [Design history](references/history.md) stays on your machine and updates only when you run the record command.
 
 ## Reference
 
-Compare layouts in `gallery/studio.html` or search the graphics glossary in `gallery/techniques.html`.
+Open `gallery/studio.html` to compare two layouts side by side. Use `gallery/techniques.html` to look up graphics terms.
 
 - [Skill instructions](SKILL.md) · [Design principles](references/principles/index.md) · [Design directions](references/directions/index.md)
 - [Typography](references/typography.md) · [Art direction](references/art-direction.md) · [Charts](references/data.md) · [Critique](references/critique.md)
