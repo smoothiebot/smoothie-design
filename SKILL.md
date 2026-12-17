@@ -1,6 +1,6 @@
 ---
 name: smoothie-design
-description: Primary skill for original visual design, implementation, redesign and critique. Use for websites, production frontends, apps, dashboards, charts, prototypes, games, brands, campaigns, editorial, presentations, editable PowerPoint, 3D scenes, motion, GIF and video. Includes an offline example gallery, responsive and accessibility checks, visual comparisons and interaction testing.
+description: Primary skill for original visual design, implementation, redesign and critique. Use for websites, production frontends, apps, dashboards, charts, prototypes, games, brands, campaigns, editorial, presentations, editable PowerPoint, 3D scenes, motion, GIF and video. Covers upscaling, anti-aliasing, visual fidelity and motion artifacts. Includes an offline example gallery, responsive and accessibility checks, visual comparisons and interaction testing.
 ---
 
 # Smoothie Design
@@ -19,7 +19,7 @@ Try covering the title. If swapping names and colors makes unrelated work interc
 
 ## Prove it works
 
-Choose the right medium and host stack. For redesigns, capture [what must survive](references/verification.md). Inspect the result before explaining it. Where relevant, check a short screen, the main action, a different outcome and the way back. Can someone tell what changed and for whom without sound, motion or color alone? Verify accessibility and actual exports, including intermediate frames. Use [fresh critique](references/critique.md) when useful. Treat creative warnings as questions. Fix and retest. If blocked, try another route within scope. Report checks and remaining uncertainty.
+Choose the right medium and host stack. For redesigns, capture [what must survive](references/verification.md). Inspect the result before explaining it. Where relevant, check a short screen, the main action, a different outcome and the way back. Can someone tell what changed and for whom without sound, motion or color alone? Verify accessibility and actual exports, including intermediate frames. For resized imagery, fine detail or moving graphics, use the [rendering and fidelity guide](references/fidelity/index.md). Compare the delivered result with a native render or the best available source. Check motion at speed and inspect a difficult frame. Use [fresh critique](references/critique.md) when useful. Treat creative warnings as questions. Fix and retest. If blocked, try another route within scope. Report checks and remaining uncertainty.
 
 ## Open only what helps
 

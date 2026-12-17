@@ -1,6 +1,6 @@
 # Find a visual direction
 
-Try a search from the skill directory, such as `node scripts/ideas.mjs "compare prices on mobile"`, `node scripts/ideas.mjs "print festival poster"` or `node scripts/ideas.mjs "time series motion"`. It searches local directions, the [52 principles](../principles/index.md) and [scene techniques](../scene/index.md). Open the few results relevant to this problem. The index below works without Node.
+Try a search from the skill directory, such as `node scripts/ideas.mjs "compare prices on mobile"`, `node scripts/ideas.mjs "print festival poster"` or `node scripts/ideas.mjs "time series motion"`. It searches local directions, the [52 principles](../principles/index.md), [rendering and fidelity](../fidelity/index.md) and [scene techniques](../scene/index.md). Open the few results relevant to this problem. The index below works without Node.
 
 - [Products, tools and interactions](product.md) for decisions, dense work, learning and recovery.
 - [Brands, campaigns and places](identity.md) for distinctive form, art direction and real-world recognition.

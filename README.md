@@ -2,7 +2,7 @@
 
 A design skill for **Codex** and **Claude Code**. Use it to build websites and apps, make editable slide decks, or create animations.
 
-[Download ZIP](https://github.com/smoothiebot/smoothie-design/releases/download/v3.1.0/smoothie-design-3.1.0.zip) · [Install](#install) · [Examples](#examples)
+[Download current source](https://github.com/smoothiebot/smoothie-design/archive/refs/heads/main.zip) · [Release ZIP 3.1.0](https://github.com/smoothiebot/smoothie-design/releases/download/v3.1.0/smoothie-design-3.1.0.zip) · [Install](#install) · [Examples](#examples)
 
 ![Rattle drum machine showing four rows of pads and the waveform of a beat](gallery/images/rattle.png)
 
@@ -10,7 +10,7 @@ A design skill for **Codex** and **Claude Code**. Use it to build websites and a
 
 ## Install
 
-Unzip the download and copy the `smoothie-design` folder into the directory for your app. Create the directory if needed.
+Unzip the download. If you downloaded the current source, rename `smoothie-design-main` to `smoothie-design`. Copy the `smoothie-design` folder into the directory for your app. Create the directory if needed.
 
 - **Codex**<br>`~/.agents/skills/`
 - **Claude Code**<br>`~/.claude/skills/`
@@ -47,6 +47,8 @@ Run these commands from the `smoothie-design` folder.
 npm ci --ignore-scripts
 npm test
 ```
+
+For [rendering and fidelity](references/fidelity/index.md), try `node scripts/ideas.mjs "shimmer"`. The [PNG tools](references/fidelity/artifact-detection.md) reduce supersampled renders, compare two images and locate changes that reverse between frames.
 
 Use trusted local files. Screenshots and reports can contain private information. Keep them out of the repository. [Design history](references/history.md) stays on your machine and updates only when you run the record command.
 

@@ -2,6 +2,8 @@
 
 For a visual audit, inspect and report. Leave the target untouched. For a redesign, capture the current states and important actions first. Verify the candidate with the same viewport sizes, test data and action plan. Use native or project tests for backends, authentication, devices and other browser engines.
 
+For image quality, [compare PNGs or check three frames for flicker](fidelity/artifact-detection.md). For resizing or sampling decisions, start with [rendering and fidelity](fidelity/index.md).
+
 ## Local browser
 
 Run from this skill directory with Node 20+ and Chrome or Playwright Chromium. On a fresh installation use `npm ci --ignore-scripts`. Provide absolute paths for project inputs and a new private output directory per run. Use trusted local files or a loopback test server with safe test data. External HTTP requests and sockets are blocked by default. Set `ALLOW_REMOTE_ASSETS=1` only for authorized requests. This is no sandbox. Never share private screenshots, logs, reports or code with a hosted service without authorization.

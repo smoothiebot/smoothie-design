@@ -8,7 +8,7 @@ if(!query.size)throw Error('Supply a search, for example node scripts/ideas.mjs 
 const keys=[...query]
 const phrases=keys.slice(1).map((key,i)=>keys[i]+' '+key)
 const results=[]
-for(const group of ['directions','principles']){
+for(const group of ['directions','principles','fidelity']){
   const folder=new URL('../references/'+group+'/',import.meta.url)
   for(const file of (await readdir(folder)).sort()){
     if(!file.endsWith('.md')||file==='index.md')continue
@@ -44,7 +44,7 @@ for(const file of (await readdir(scene)).sort()){
     results.push({score,title:heading,body:build+' '+check,group:'scene',file,line:i+1})
   }
 }
-for(const group of ['directions','principles','scene']){
+for(const group of ['directions','principles','fidelity','scene']){
   const best=results.filter(r=>r.group===group).sort((a,b)=>b.score-a.score).slice(0,group==='scene'?3:4)
   for(const r of best)console.log('references/'+r.group+'/'+r.file+'#L'+r.line+'  '+r.title+'\n  '+(group==='scene'?r.body:r.body.split(/(?<=[.!?])\s/)[0]))
 }
