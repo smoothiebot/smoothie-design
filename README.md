@@ -2,7 +2,7 @@
 
 A design skill for **Codex** and **Claude Code**. Use it to build websites and apps, make editable slide decks, or create animations.
 
-[Download current source](https://github.com/smoothiebot/smoothie-design/archive/refs/heads/main.zip) · [Release ZIP 3.1.0](https://github.com/smoothiebot/smoothie-design/releases/download/v3.1.0/smoothie-design-3.1.0.zip) · [Install](#install) · [Examples](#examples)
+[Download Smoothie Design 3.2.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.2.0/smoothie-design-3.2.0.zip) · [Install](#install) · [Examples](#examples)
 
 ![Rattle drum machine showing four rows of pads and the waveform of a beat](gallery/images/rattle.png)
 
@@ -10,7 +10,7 @@ A design skill for **Codex** and **Claude Code**. Use it to build websites and a
 
 ## Install
 
-Unzip the download. If you downloaded the current source, rename `smoothie-design-main` to `smoothie-design`. Copy the `smoothie-design` folder into the directory for your app. Create the directory if needed.
+Unzip the download and copy the `smoothie-design` folder into the directory for your app. Create the directory if needed.
 
 - **Codex**<br>`~/.agents/skills/`
 - **Claude Code**<br>`~/.claude/skills/`
