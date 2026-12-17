@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {test,after} from 'node:test'
 import assert from 'node:assert/strict'
 import {spawnSync,execFileSync} from 'node:child_process'
@@ -42,7 +43,22 @@ test('Portable links, clean examples and 52 distinct entries with all four field
   }
   assert.deepEqual(ids.sort((a,b)=>a-b),Array.from({length:52},(_,n)=>n+1))
   assert.equal(urls.size,52)
-  for(const f of readdirSync('examples')) assert(!marks.test(read('examples/'+f)))
+  // Check the museum scans against the reviewed originals and scan all text, including nested examples.
+  const scans={
+    'prints/24645.jpg':'22020dce06855ab7df4e45fe33e350c9e7c679491beeab3bb900c1bdd7308b93',
+    'prints/77333.jpg':'0f982b1bd33cb75f22802e0bed01db9849f13a130a15db5e0b69b0eb26ececaf',
+  }
+  for(const entry of readdirSync('examples',{recursive:true,withFileTypes:true})){
+    if(entry.isDirectory())continue
+    assert(entry.isFile())
+    const f=join(entry.parentPath??entry.path,entry.name)
+    const key=f.replaceAll('\\','/').split('examples/').at(-1)
+    if(Object.hasOwn(scans,key)){
+      assert.equal(createHash('sha256').update(readFileSync(f)).digest('hex'),scans[key])
+      delete scans[key]
+    }else assert(!marks.test(read(f)),f)
+  }
+  assert.deepEqual(scans,{})
 })
 
 test('Phone and desktop check real actions, text change, keyboard and focus',()=>{

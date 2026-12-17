@@ -95,7 +95,7 @@ test('All gallery pages have matching source, usable previews, filtered results 
       const {page,open,errors,context}=await session(browser,'gallery/index.html',{width,height:800})
       await open()
       const items=page.locator('main article')
-      assert.equal(await items.count(),9)
+      assert.equal(await items.count(),12)
       for(const link of await items.locator('a').all()){
         const file=(await link.getAttribute('href')).split('/').at(-1)
         assert.equal(sources[file.slice(0,-5)],await readFile('examples/'+file,'utf8'))

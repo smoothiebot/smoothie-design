@@ -2,34 +2,40 @@
 
 A design skill for **Codex** and **Claude Code**. Use it to build websites and apps, make editable slide decks, or create animations.
 
-[Download ZIP](https://github.com/smoothiebot/smoothie-design/releases/download/v3.0.1/smoothie-design-3.0.1.zip) · [Install](#install) · [Examples](#examples)
+[Download ZIP](https://github.com/smoothiebot/smoothie-design/releases/download/v3.1.0/smoothie-design-3.1.0.zip) · [Install](#install) · [Examples](#examples)
 
-![Earshot booking page with an illustrated heron at sunset and three walks to choose from](gallery/images/estuary.png)
+![Rattle drum machine showing four rows of pads and the waveform of a beat](gallery/images/rattle.png)
+
+**Rattle** is a drum machine. Open `examples/rattle.html` from the ZIP, hit Play, and take out the snare. Save the loop as a WAV file. [View source](examples/rattle.html)
 
 ## Install
 
-Unzip the file and copy the `smoothie-design` folder into one of these directories. Create it if needed.
+Unzip the download and copy the `smoothie-design` folder into the directory for your app. Create the directory if needed.
 
 - **Codex**<br>`~/.agents/skills/`
 - **Claude Code**<br>`~/.claude/skills/`
 
-Start a new session and ask for Smoothie Design by name.
+Start a new session and try this prompt.
 
-> Use Smoothie Design to build a film festival schedule. Let me pick screenings across three theaters and warn me if two overlap. Check it at phone and desktop widths.
-
-You can also point it at an existing project.
-
-> Use Smoothie Design to fix this checkout page. On a small phone I have to scroll back up to see the total before I tap Pay. Keep the two together.
+> Use Smoothie Design to add a mute button to each drum in Rattle. Let me drop the kick for a bar, then bring it back without losing the pattern.
 
 ## Examples
 
-Open `gallery/index.html` in a browser to try all nine examples and read the source. No setup required.
+Open `gallery/index.html` from the ZIP to try all 12 examples offline. You can skip installation if you just want to play with them.
 
-- [Booking page](gallery/images/estuary.png) and [timetable](gallery/images/departures.png) — two layouts for the same three walks.
-- [Hare Mail](gallery/images/skip.png) — a rooftop game that gives you a split second to jump after you run off the edge.
-- [The pocket fold](gallery/images/folding.png) — a two-slide presentation you can export to PDF or editable PowerPoint.
+### Caterwaul
 
-In `gallery/studio.html`, compare two layouts side by side and adjust the spacing or image crop. Save your pick as a standalone HTML file.
+![Caterwaul festival timetable with two sets picked and overlapping minutes marked on the other stages](gallery/images/caterwaul.png)
+
+Build a schedule across three stages. Save Patio Static and Polaroid Kid, then try Hot Wire Club. The middle set overlaps the other two by 30 and 10 minutes. You can see what you’d miss before switching. [View source](examples/caterwaul.html)
+
+### Impressions
+
+![A movable divider reveals a pink sky in one impression of Hokusai’s Great Wave and a darker horizon in the other](gallery/images/impressions.png)
+
+Compare two prints of Hokusai’s *Great Wave*. Drag across Mount Fuji to see the dark band behind the summit disappear. Zoom in to find the crew tucked into the boats. [View source](examples/impressions.html)
+
+Both prints come from the [Art Institute of Chicago’s public domain collection](references/studies.md).
 
 ## Optional tools
 
@@ -46,7 +52,7 @@ Use trusted local files. Screenshots and reports can contain private information
 
 ## Reference
 
-Search the graphics glossary offline in `gallery/techniques.html`.
+Compare layouts in `gallery/studio.html` or search the graphics glossary in `gallery/techniques.html`.
 
 - [Skill instructions](SKILL.md) · [Design principles](references/principles/index.md) · [Design directions](references/directions/index.md)
 - [Typography](references/typography.md) · [Art direction](references/art-direction.md) · [Charts](references/data.md) · [Critique](references/critique.md)

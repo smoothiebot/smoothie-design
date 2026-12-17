@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caterwaul · Set times</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffdf3;--ink:#131112;--lemon:#fff134;--stage0:#f9a1d3;--stage1:#94c4ff;--stage2:#b5e991}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.22 'Helvetica Neue',Arial,sans-serif}
+header{background:var(--lemon);border-bottom:3px solid var(--ink)}
+h1,main{width:min(92%,1320px);margin:auto}
+h1 svg{width:100%;display:block}
+nav{display:flex;align-items:center}
+nav{gap:22px;min-height:76px}
+h2{margin:0 auto 0 0;font-size:clamp(21px,2.8vw,38px);letter-spacing:-.055em;line-height:1}
+button{min-height:44px;border:none;font:inherit;color:inherit;cursor:pointer;background:none;padding:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid #5036ea;outline-offset:2px;z-index:3}
+nav button{font-weight:650;font-size:17px;border-bottom:3px solid transparent}
+nav [aria-pressed=true]{border-color:var(--ink)}
+#count{display:inline-grid;place-items:center;margin-left:4px;border-radius:50%;width:1.45em;height:1.45em;font-size:15px;background:var(--ink);color:white}
+#board{border-block:2px solid;display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));column-gap:10px;grid-template-rows:46px repeat(30,16px);isolation:isolate}
+h3{font-size:17px;margin:auto 0;display:flex;align-items:center;gap:9px;letter-spacing:-.02em}
+h3 i{width:1em;height:1em;background:var(--stage);border:1.5px solid}
+.line{grid-column:1/-1;display:flex;gap:9px;align-items:start;line-height:1;font:bold 15px monospace}
+.line:after{content:'';flex:1;height:1px;background:#13111255}
+.line:last-of-type:after{height:0}
+.set{position:relative;display:flex;align-items:center;gap:8px;width:100%;padding:0 14px;text-align:left;background:var(--stage);border:1.7px solid var(--ink);border-radius:3px;box-shadow:0 2px var(--ink);margin:0 0 5px}
+.set:after{content:'+';font-size:31px;line-height:1;margin-left:auto;font-weight:400}
+.set[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:inset 7px 0 var(--stage),0 2px var(--ink)}
+.set[aria-pressed=true]:after{content:'✓';font-size:24px;color:var(--stage)}
+.set:hover{box-shadow:0 3px var(--ink);transform:translateY(-1px)}
+.set strong{font-size:clamp(18px,2.1vw,32px);font-weight:750;letter-spacing:-.045em;line-height:1.04;display:block}
+.set time{display:block;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;margin-top:4px}
+.set em{font-style:normal;font-size:13px;font-weight:750;text-decoration:underline;margin-left:auto}
+
+.set:has(em:not(:empty)):after{margin-left:0}
+.set small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#board.planned{display:flex;flex-direction:column;gap:10px;padding:18px 0}
+.planned .set{min-height:94px}
+.planned small{position:static;clip-path:none;width:auto;height:auto;display:block;color:var(--stage);font-weight:600;margin-bottom:4px}
+#empty{margin:40px auto;font-size:20px}
+footer{display:flex;gap:8px 15px;justify-content:space-between;padding:16px 0 24px;align-items:baseline;font-size:15px}
+footer p{margin:0}
+footer button,dialog form button{text-decoration:underline;text-underline-offset:4px;font-weight:bold}
+dialog{color:inherit;border:3px solid;background:var(--paper);max-width:min(92%,460px);padding:24px;box-shadow:6px 6px var(--ink)}
+dialog::backdrop{background:#1212129e}
+dialog button{display:block;width:100%;margin-top:12px;text-align:center;font-weight:bold}
+#replace{border:2px solid;background:var(--lemon);padding:12px}
+#cancel{background:var(--ink);color:var(--paper)}
+[hidden]{display:none!important}
+@media(max-width:1070px){
+ .set{padding:0 10px}.set em{font-size:12px;max-width:64px}.set strong{font-size:20px}
+}
+@media(max-width:820px){
+ main,h1{width:94%}header{padding:5px 0 8px}header:after{content:"SAT 18 JUL   /   FREIGHT YARD   /   3 STAGES";text-align:center;display:block;font-size:12px;font-weight:800;letter-spacing:.035em}header svg{min-height:56px}header svg g[font-family],header svg>path{display:none}
+ nav{gap:14px;min-height:62px;position:sticky;top:0;background:var(--paper);z-index:5}.set{scroll-margin-top:72px}nav button{font-size:15px}
+ #board,#board.planned{display:flex;flex-direction:column;gap:0;padding:0}
+ .set,.planned .set{min-height:79px;margin:10px 0 0;padding:9px 12px}
+ .set:last-of-type{margin-bottom:12px}
+ h3,.line{display:none}
+ .set small{position:static;clip-path:none;width:auto;height:auto;display:inline;font-weight:500;font-size:14px}
+ .set small:before{content:' · '}
+ .set time{display:inline}
+ .set strong{font-size:22px;margin-bottom:5px}
+ .set em{max-width:58px}
+ footer{align-items:center;flex-wrap:wrap}
+ #empty{font-size:17px}
+}
+@media(max-width:360px){
+ h2{font-size:19px}nav{gap:8px}nav button{font-size:14px}
+ .set{gap:5px}.set strong{font-size:20px}.set time,.set small{font-size:12px}
+}
+</style>
+<body>
+<header>
+<h1 aria-label="Caterwaul, Saturday 18 July, Freight Yard">
+<svg viewBox="0 0 1320 192" fill="currentColor" aria-hidden="true">
+ <defs>
+  <g id="cat">
+   <path d="M28 102 4 93 32 88 19 70 44 78 34 12 84 51Q108 43 127 50L176 9 169 79 200 65 181 91 207 96 178 107 198 118 168 121Q147 173 106 179Q61 174 42 122L13 127Z"/>
+   <g fill="#fff134">
+    <path d="m47 35 24 21-17 10zm115-3-24 23 18 10z"/>
+    <path d="M55 78Q73 67 97 94Q70 107 55 78M155 78Q135 67 113 94Q140 107 155 78"/>
+    <path d="m96 101 18 0-9 8zM72 111Q105 133 138 111Q127 121 125 144L119 131Q106 134 91 131L86 144Q82 122 72 111"/>
+    <path d="M90 155Q104 139 120 155Q105 174 90 155"/>
+   </g>
+   <path d="m71 77 12 10-1 12-10-10zm68 0-12 10 1 12 10-10z"/>
+   <g stroke="currentColor" stroke-width="4"><path d="M68 110 5 117m64 0L16 139m127-29 63 7m-64 0 52 22"/></g>
+  </g>
+  <path id="flash" d="M0 0 34 22 20 24 33 46 2 17 16 15Z"/>
+ </defs>
+ <use href="#cat" transform="translate(1 8) rotate(-9 100 95)"/>
+ <use href="#cat" transform="translate(1319 8) scale(-1 1) rotate(-9 100 95)"/>
+ <use href="#flash" transform="translate(188 6) rotate(16)"/>
+ <use href="#flash" transform="translate(1132 6) scale(-1 1) rotate(16)"/>
+ <text x="656" y="137" text-anchor="middle" font-family="Arial Black, Helvetica Neue, Arial,sans-serif" font-size="162" textLength="875" lengthAdjust="spacingAndGlyphs" font-weight="1000" letter-spacing="-9" stroke="currentColor" stroke-width="4">CATERWAUL</text>
+ <g font-family="Helvetica Neue,Arial,sans-serif" font-size="27" font-weight="850" letter-spacing="1">
+  <text x="213" y="177">SAT 18 JUL</text><text x="660" y="177" text-anchor="middle">FREIGHT YARD</text><text x="1107" y="177" text-anchor="end">3 STAGES</text>
+ </g>
+ <path d="M405 167H509M811 167H936" stroke="currentColor" stroke-width="4"/>
+</svg>
+</h1>
+</header>
+<main>
+<nav aria-label="Filter set times">
+ <h2>Set times</h2><button id="all" aria-pressed="true">All acts</button>
+ <button id="mine" aria-pressed="false">My sets <span id="count">0</span></button>
+</nav>
+<div id="board"></div>
+<footer><p role="status">Pick a set to see what overlaps. All times are PM.</p><button id="reset" hidden>Clear picks</button></footer>
+</main>
+<dialog aria-labelledby="title" aria-describedby="detail">
+ <h2 id="title">Time clash</h2>
+ <p id="detail"></p>
+ <button id="cancel" autofocus>Keep my picks</button>
+ <button id="replace"></button>
+</dialog>
+<script>
+// Fictional lineup. One grid row represents ten minutes, starting at 5 pm.
+const shows=[
+ ['Soft Teeth',0,0,5],['Patio Static',1,1,5],['Hot Wire Club',2,2,8],
+ ['Polaroid Kid',1,7,13],['The Gaps',0,8,14],['Bug Choir',2,10,15],
+ ['Dry Socket',1,16,21],['Heavy Petal',2,17,23],['Missed Calls',0,18,23],
+ ['Public Pool',1,24,30],['Kitchen Radio',0,25,30],['Exit Wound',2,26,30]
+]
+const stages=['Loading Dock','Warehouse','The Lot']
+const $=s=>document.querySelector(s),board=$('#board'),dialog=$('dialog')
+let selected=[],planned=false,stored=true
+const key='caterwaul-sets-v1'
+const overlap=(a,b)=>10*Math.max(0,Math.min(a[3],b[3])-Math.max(a[2],b[2]))
+const clashes=i=>selected.filter(j=>j!==i&&overlap(shows[i],shows[j]))
+try{
+ const previous=JSON.parse(localStorage.getItem(key)||'[]')
+ if(Array.isArray(previous))for(const i of previous){
+  if(Number.isInteger(i)&&shows[i]&&!selected.includes(i)&&!clashes(i).length)selected.push(i)
+ }
+}catch{stored=false}
+const clock=n=>(5+Math.floor(n/6))+':'+String(n%6*10).padStart(2,'0')
+const node=(tag,txt='')=>{
+ const e=document.createElement(tag)
+ e.textContent=txt
+ return e
+}
+function draw(message){
+ const focus=document.activeElement.dataset.pick
+ $('#all').setAttribute('aria-pressed',!planned)
+ $('#mine').setAttribute('aria-pressed',planned)
+ $('#count').textContent=selected.length
+ $('#reset').hidden=!selected.length&&!undo
+ $('#reset').textContent=undo?'Undo clear':'Clear picks'
+ board.classList.toggle('planned',planned)
+ board.replaceChildren()
+ if(!planned){
+  stages.forEach((name,i)=>{
+   const title=node('h3',name)
+   title.prepend(node('i'))
+   title.style.gridColumn=i+2
+   title.style.gridRow=1
+   title.style.setProperty('--stage','var(--stage'+i+')')
+   board.append(title)
+  })
+  for(let n=0;n<30;n+=6){
+   const time=node('div',clock(n))
+   time.className='line';time.style.gridRow=n+2;time.setAttribute('aria-hidden','true')
+   board.append(time)
+  }
+ }else if(!selected.length){
+  const p=node('p','Choose a set in All acts to start your list.')
+  p.id='empty';board.append(p)
+ }
+ shows.forEach(([name,stage,from,to],i)=>{
+  const saved=selected.includes(i)
+  if(planned&&!saved)return
+  const b=node('button'),text=node('span'),conflict=clashes(i),warning=node('em')
+  b.className='set'
+  b.dataset.pick=i
+  b.style.gridColumn=stage+2
+  b.style.gridRow=(from+2)+' / '+(to+2)
+  b.style.setProperty('--stage','var(--stage'+stage+')')
+  text.append(node('strong',name),node('time',clock(from)+'–'+clock(to)),node('small',stages[stage]))
+  if(conflict.length)warning.textContent=conflict.reduce((sum,j)=>sum+overlap(shows[i],shows[j]),0)+' min clash'
+  b.setAttribute('aria-description','All times are PM.')
+  b.setAttribute('aria-pressed',saved)
+  b.append(text,warning)
+  b.onclick=()=>{
+   if(saved)save(selected.filter(n=>n!==i),name+' removed.')
+   else if(!conflict.length)save([...selected,i],name+' added.')
+   else{
+    $('#detail').textContent=conflict.map(n=>name+' overlaps with '+shows[n][0]+' by '+overlap(shows[i],shows[n])+' minutes.').join(' ')
+    $('#replace').textContent='Switch to '+name
+    $('#replace').onclick=()=>{
+     dialog.close()
+     save([...selected.filter(j=>!conflict.includes(j)),i],'Switched to '+name+'.')
+    }
+    dialog.showModal()
+   }
+  }
+  board.append(b)
+ })
+ if(message)$('footer p').textContent=message+(stored?' All times are PM.':' Picks last for this session only.')
+ if(focus!==undefined){
+  const target=board.querySelector('[data-pick="'+focus+'"]')
+  if(target)target.focus({preventScroll:true})
+  else $('#mine').focus()
+ }
+}
+let undo
+function save(next,message,cleared=null){
+ selected=next
+ undo=cleared
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{stored=false}
+ draw(message)
+}
+$('#cancel').onclick=()=>dialog.close()
+$('#all').onclick=()=>{planned=false;draw('Pick a set to see what overlaps.')}
+$('#mine').onclick=()=>{planned=true;draw('Tap a saved set to remove it.')}
+$('#reset').onclick=()=>{
+ if(undo)save(undo,'Picks restored.')
+ else{
+  save([],'Picks cleared.',selected)
+ }
+ $('#reset').focus()
+}
+draw()
+</script>
+</body>
+</html>

@@ -2,6 +2,19 @@
 
 Open the [offline gallery](../gallery/index.html) in a browser. Search by audience, medium, technique or problem. Inspect a running example before its source. Notice what gets space, which choice has consequences and where that choice would get in the way. Borrow a test or technique. Set the new direction from the brief.
 
+## Three working examples
+
+- [Rattle](../examples/rattle.html) builds a bar of music from four synthesized sounds. Remove the snare while the loop is playing. The display and the WAV use the same samples. On a narrow phone, splitting the pads into two banks keeps them playable, but hides half the rhythm. Keep the whole bar visible when comparing steps matters more than tapping them.
+- [Caterwaul](../examples/caterwaul.html) uses a fictional lineup. Save Patio Static and Polaroid Kid. Hot Wire Club overlaps both sets, by 30 and 10 minutes. Try switching, canceling, and clearing the plan. Time runs down the page on a wide screen. A phone lists the acts by start time and puts the stage name on each button. The planner counts playing time only. A real festival may need walking time between venues.
+- [Impressions](../examples/impressions.html) aligns two impressions of a woodblock print. Move the divider over the horizon or select the crew to look closely. The range input supports arrow keys. The crops make differences in the ink easier to spot. For sheet edges, dimensions or provenance, open the original records.
+
+### Print sources
+
+Katsushika Hokusai, *Under the Wave off Kanagawa*, from *Thirty-Six Views of Mount Fuji*, 1830–33. Art Institute of Chicago, Clarence Buckingham Collection. The museum marks both scans as public domain under its [open access program](https://www.artic.edu/open-access/open-access-images). The original JPEGs are bundled for offline comparison. The viewer applies alignment and cropping in CSS.
+
+- Print A, [1925.3245](https://api.artic.edu/api/v1/artworks/24645), stored in [24645.jpg](../examples/prints/24645.jpg).
+- Print B, [1952.343](https://api.artic.edu/api/v1/artworks/77333), stored in [77333.jpg](../examples/prints/77333.jpg).
+
 ## Same content, different jobs
 
 [Estuary](../examples/estuary.html) uses a heron, waterline and wide intervals to locate a listener before they pick a field recording walk. Check how the eye travels from the bill toward the departure. The image takes valuable room from someone catching the next walk. [Departures](../examples/departures.html) lets that person compare times down one edge, scan the sound profile and save from the same row. That efficiency leaves less room for anticipation. Both use the same walks. Try saving one on a small screen in each.

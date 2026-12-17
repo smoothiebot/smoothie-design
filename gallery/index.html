@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Design studies</title>
+<title>Working examples</title>
 <style>
 :root{color-scheme:light;--ground:#f7f6f2;--ink:#1e2222;--soft:#575b56;--rule:#a6a79f}
 *{box-sizing:border-box}
@@ -45,8 +45,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:22px;font:15px/
 }
 </style>
 <header>
-  <h1>Design studies</h1>
-  <p>What should the viewer notice first? Start with the two sound walks. One invites you into the marsh. The other gets you to the ferry steps on time.</p>
+  <h1>Working examples</h1>
+  <p>Open an example to try it. Choose “Read source” to see the HTML, CSS and JavaScript behind it.</p>
 </header>
 <nav aria-label="Find a study">
   <input type="search" aria-label="Search examples" placeholder="Search by subject or technique">
@@ -58,7 +58,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:22px;font:15px/
   </select>
   <span role="status" id="count"></span>
   <a style="color:inherit;background:transparent;text-decoration:underline;padding-inline:6px" href="techniques.html">Graphics guide</a>
-  <a href="studio.html">Compare the walks</a>
+  <a href="studio.html">Open studio</a>
 </nav>
 <main></main>
 <p id="empty" hidden>No matches. Try “motion”, “print” or “timing”.</p>
@@ -72,10 +72,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:22px;font:15px/
 <script src="sources.js"></script>
 <script>
 const works=[
-  ['estuary','An invitation to listen','Interaction','A dark heron against the sun connects the early walk to its setting. Try a tighter phone crop before adding more copy. A regular visitor checking a departure may prefer the timetable.','editorial illustration sunrise crop mobile nature sound walk svg'],
-  ['departures','Which walk fits?','Interaction','Full rows let a visitor compare finish times and save in one tap. Each rhythm suggests a different sound. These are drawings, so keep them away from tasks that require measured audio.','timetable list phone data waveform sound walk mobile'],
+  ['rattle','Rattle','Interaction','Start the beat and take out the snare. The waveform changes with the sound. On a phone, switch between two banks of eight pads to keep the buttons within reach.','music drums rhythm sequencer audio synth web audio pad wav instrument mobile hardware sound'],
+  ['impressions','Impressions','Interaction','Drag across the pink sky in two prints of The Great Wave. The scans have different margins. Aligning the wave lets you watch the ink change without losing your place.','art print detail zoom Hokusai Japan slider compare museum woodblock editorial'],
+  ['caterwaul','Caterwaul','Interaction','Pick Patio Static and Polaroid Kid, then try Hot Wire Club. One set cuts into both. The schedule shows the time you would miss before you give up either pick.','live festival music bands timetable schedule conflict events planner responsive mobile lineup grid data'],
+  ['estuary','An invitation to listen','Interaction','An illustrated poster for three guided walks. Save a walk here, then compare the timetable next door.','editorial illustration sunrise crop mobile nature sound walk svg'],
+  ['departures','Which walk fits?','Interaction','The same three walks, ordered by departure. Check when you’ll get back and tap the row to save a spot. The waveforms are illustrations.','timetable list phone data waveform sound walk mobile'],
   ['beacon','The last crossing','Motion','A fixed horizon makes the searching beam and returning waves legible. Pause on the glint. A moving surface behind small type would compete with reading. The still works without WebGL.','webgl 3d lighting water ocean shader reflections sky environment fog camera motion loop'],
-  ['register','Two inks, one impression','Motion','The crosses stay put while the second printing plate moves into alignment. Scrub around the moment the colored edge vanishes. With no shift to explain, a single clear proof is enough.','print animation soundtrack audio timing cue narration sync pause motion'],
+  ['register','Two inks, one impression','Motion','Slide the second printing plate into place. The crosses show when the two plates line up, even after the colored fringe gets hard to see.','print animation soundtrack audio timing cue narration sync pause motion'],
   ['blue-stair','One cue ahead','Interaction','A stage operator needs the next cue and a way to recover from an early advance. A producer planning the show needs more of the running order visible for comparison.','production dashboard undo operations desk responsive dark'],
   ['seed-exchange','On the packing table','Page','Change a packet count before printing. Input belongs on screen and the result belongs on the sheet. A live stockroom needs a shared data source and conflict handling.','editorial print inventory document form utility'],
   ['skip','Hare Mail','Interaction','A striped edge gives the courier a departure cue. The feet and scarf change at takeoff. The input stays put. Try six jumps, then the untimed route. Grace after an edge helps here and could unfairly affect a timed contest.','game feel movement buffering coyote time grace parallax touch running hop keyboard state machine'],

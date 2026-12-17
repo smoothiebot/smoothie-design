@@ -5,6 +5,7 @@ import {session,inspect,settle,withBrowser} from './browser.mjs'
 
 // Only these public studies belong in the offline source reader.
 const files={
+  rattle:[1280,800],impressions:[1280,800],caterwaul:[1280,852],
   estuary:[1280,800],departures:[1280,800],beacon:[1280,720,.66],
   skip:[1280,800],register:[960,540,1.2],folding:[960,540],'blue-stair':[1280,800],
   'seed-exchange':[1280,800],orbit:[960,540,.62]
@@ -22,6 +23,11 @@ await withBrowser(async browser=>{
     await page.clock.setFixedTime(new Date('2030-01-01T19:59:45Z'))
     await page.addInitScript(()=>{window.__recording=true;window.__seekRender=true})
     await open()
+    if(id==='caterwaul'){
+      // Show two real picks and their conflicts in a fresh browser context.
+      await page.locator('[data-pick="1"]').click()
+      await page.locator('[data-pick="5"]').click()
+    }
     if(frame!==undefined)await page.evaluate(t=>window.__seek(t),frame)
     await settle(page)
     const row=await inspect(page.mainFrame())
