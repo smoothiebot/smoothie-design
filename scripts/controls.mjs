@@ -17,7 +17,8 @@ export function controlSnapshot(){
     const s=getComputedStyle(el)
     const key=el.id?'#'+CSS.escape(el.id):el.localName+' (control '+(controls.length+1)+')'
     const box=rect(r)
-    const focused=el===active,hover=el.matches(':hover')
+    // A bare :hover can omit buttons on pages in quirks mode.
+    const focused=el===active,hover=el.matches(':not(:root):hover')
     const info={key,...box,focused,hover}
     controls.push(info)
     if(focused){
