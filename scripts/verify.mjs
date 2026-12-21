@@ -3,6 +3,7 @@ import {join} from 'node:path'
 import axe from 'axe-core'
 import {contrast} from './contrast.mjs'
 import {digest,inventory} from './contracts.mjs'
+import {controlSnapshot,reviewTransition} from './controls.mjs'
 import {observeDesign} from './signals.mjs'
 import {lookBack} from './history.mjs'
 import {inspect, session, settle, withBrowser} from './browser.mjs'
@@ -109,6 +110,7 @@ async function act(page, step) {
         await page.keyboard.press('Enter')
       }
       break
+    case 'hover': await el.hover(); break
     case 'click': await el.click(); break
     case 'fill': await el.fill(value); break
     case 'key': await page.keyboard.press(target); break
@@ -141,7 +143,7 @@ await withBrowser(async browser => {
     })
     const entry = {width,height,errors,states:[]}
     report.push(entry)
-    let stage = 0
+    let stage = 0, previousControls, previousShot
     try {
       await open()
       if(ready)await page.locator(ready).waitFor({state:'visible'})
@@ -156,6 +158,15 @@ await withBrowser(async browser => {
         const results=[wcag,...checks]
         const review=results.flatMap(r=>r.review)
         const view={width,height,stage,shot,contract}
+        const controls=await page.evaluate(controlSnapshot)
+        const findings=stage?reviewTransition(previousControls,controls,steps[stage-1],previousShot,pixels?rendered:null):[]
+        for(const item of findings){
+          review.push(item.code+' '+item.location+' '+item.evidence)
+          note({...item,stage},width)
+        }
+        controls.issues.forEach(item=>note({...item,stage},width))
+        previousControls=controls
+        previousShot=pixels?rendered:null
         if(frames.length)view.moments=frames.map(f=>f.target)
         if(!stage){
           const {profile,tokens,ideas}=await page.evaluate(observeDesign)

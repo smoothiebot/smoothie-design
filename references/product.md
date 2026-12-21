@@ -42,6 +42,16 @@ For hardware context only, optional React preview wrappers live in `assets/`. Im
 
 For competing actions see [choice and effort](principles/effort.md). For unclear status see [feedback and recovery](principles/recovery.md).
 
+## Icons, button padding and focus
+
+Compare the drawn icon to the letters at the intended size. A 20px SVG with 2px of space on each side draws a 16px mark. Start near 16–18px for a 14px label or 18–20px for 16px type and inspect the stroke against the font weight. A solid triangle can look heavier and sit left of center even when its box is centered. Nudge the artwork, keep the hit area still and use the same correction wherever that glyph recurs.
+
+Place a text button beside its leading and trailing icon versions. If the text button has 16px side padding and the icon contributes 2px of clear space per edge, try 14px on the icon side and 16px on the text side. Try a 6px CSS gap for an 8px visible gap. Account for strokes, letter side bearings and the actual viewBox first. Use logical padding, check both writing directions and preserve the whole target. For nested rounded surfaces try subtracting the inset from the outer radius. Check the corners at normal size.
+
+Compare default, hover, keyboard focus, press, selection, loading, disabled and error states where applicable. Reserve room for changing borders and spinners. Essential actions and hover explanations need a keyboard and touch path. Keep focus distinct from selection, including on a selected item under the pointer. Prefer a visible native outline or a tested :focus-visible outline with enough offset to separate it from the edge. Use a second contrasting edge over variable imagery. Check forced colors with a real outline, zoom, sticky regions and clipped containers. Tab forward and back, activate the control and verify where focus returns after dismissal.
+
+See [browser checks](verification.md) for the difference between reaching a control and seeing focus.
+
 ## A worked interaction
 
 In the [Blue Stair stage desk](../examples/blue-stair.html), the next action stays reachable in a dark wing, the active cue is clear without color and undo can recover the last cue. Its stepped illustration ties advancement to the fictional venue. Progress is local to the tab. The [test plan](../examples/blue-stair.json) checks the visible result after advance and undo at three sizes. Reuse the habit of testing a reversal, then choose a composition from the actual work.

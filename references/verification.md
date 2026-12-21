@@ -72,3 +72,19 @@ Use `["reach","#send"]` when a control needs to be fully in the current viewport
 When useful, include a short landscape view. For a collection, try a partially filled state, change it, return and reload. For irreversible state changes, test repeated input on safe data. Compare materially different outcomes at a glance. Check the finished state with embellishments active and again at reduced motion.
 
 The initial review estimates the apparent CSS size of scaled slide and SVG text. A `scaled-text` suggestion means the display is shrinking type considerably. Rotation, nested transforms and clipping affect the estimate. Treat it as a pointer to inspect the delivered slide or diagram, with any available alternative reading view. It is neither a required type size nor a conformance rule.
+
+## Icon alignment and keyboard focus
+
+Use real Tab steps followed by the expected selector. Add Shift+Tab to catch a broken return path. Hover is a separate pointer test. Move the pointer away before judging keyboard focus alone.
+
+```json
+{"sizes":[[1280,800]],"steps":[["key","Tab"],["focus","#dates"],["key","Tab"],["focus","#reserve"],["key","Shift+Tab"],["focus","#dates"],["hover","#reserve"]]}
+```
+
+An unexpected focus assertion fails the plan. The following observations prompt a visual review. Inspect the step in `report.json` and the first example of each finding in `audit.json`.
+
+- **focus-appearance** compares the screenshots immediately before and after Tab or Shift+Tab. It looks for a patch of changed pixels with at least 3:1 contrast between states in the control and an 8px margin. This heuristic can miss subtle or delayed indicators and count unrelated motion. It does not establish compliance. Pixel checks require `pixels` enabled and matching full-page screenshots up to 16 megapixels.
+- **focus-obscured**, **focus-path** and **focus-review** flag possible overlap, clipping, missing or unmeasurable focus. Check nested frames, shadow DOM, custom focus proxies and complex outlines manually.
+- **icon-alignment** and **optical-padding** estimate single inline SVG bounds against a single text run. Glyph side bearings, strokes, masks and intentional offsets need visual judgment. **small-control** prompts a check of spacing, associated labels and effective target size. **control-shift** flags changed bounds around hover, activation and keyboard moves. Reordered lists and intentional expansion can trigger it.
+
+The checks sample the first 500 visible controls in the main document. Compare relevant states at phone and desktop sizes, including keyboard focus on an already selected item. Use a real device for touch reach.

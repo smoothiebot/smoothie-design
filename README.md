@@ -2,7 +2,7 @@
 
 Smoothie Design is a skill for Codex and Claude Code. Use it to build and test websites and apps, make editable PowerPoint slides, or animate a scene.
 
-[Download Smoothie Design 3.2.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.2.0/smoothie-design-3.2.0.zip) · [Install](#install) · [Examples](#examples)
+[Download Smoothie Design 3.3.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.3.0/smoothie-design-3.3.0.zip) · [Install](#install) · [Examples](#examples)
 
 The ZIP includes 12 examples you can run offline. Unzip it and open `gallery/index.html` in your browser. Each example includes its source code.
 
@@ -49,6 +49,8 @@ From the `smoothie-design` folder, install the dependencies and run the tests.
 npm ci --ignore-scripts
 npm test
 ```
+
+For [keyboard and button checks](references/verification.md), include Tab and Shift+Tab in your test plan. The verifier compares screenshots so you can spot a control that gets focus without showing it. It also flags icons that may sit too high or low beside a label, uneven button padding and small tap targets.
 
 If a thin line flickers in an animation, search the [rendering guide](references/fidelity/index.md) with `node scripts/ideas.mjs "shimmer"`. To find where the change happens, compare three consecutive PNG frames.
 
