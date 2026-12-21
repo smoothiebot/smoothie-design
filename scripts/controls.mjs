@@ -79,13 +79,15 @@ export function reviewTransition(before,after,step,previous,current){
   const add=(code,location,evidence,tryNext)=>notes.push({code,location,evidence,tryNext,level:'review'})
   const same=(a,b)=>a&&b&&['x','y','w','h'].every(k=>Math.abs(a[k]-b[k])<=1)
   const old=new Map(before.controls.map(a=>[a.key,a]))
-  for(const b of after.controls){
+  const shifted=after.controls.filter(b=>{
     const a=old.get(b.key)
-    if(a&&!same(a,b)&&(b.focused||b.hover||a.focused||a.hover)){
-      add('control-shift',b.key,'Control moved or resized after '+key,
-        'Inspect the state change. Reserve space for borders, activity indicators and changing labels.')
-      break
-    }
+    return a&&!same(a,b)&&(b.focused||b.hover||a.focused||a.hover)
+  })
+  const primary=op==='hover'?'hover':'focused'
+  shifted.sort((a,b)=>Number(b[primary])-Number(a[primary]))
+  for(const b of shifted){
+    add('control-shift',b.key,'Control moved or resized after '+(tab?key:op),
+      'Inspect the state change. Reserve space for borders, activity indicators and changing labels.')
   }
   if(!tab)return notes
   const target=after.controls.find(c=>c.focused)

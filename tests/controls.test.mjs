@@ -43,3 +43,17 @@ test('visible SVG insets, target size and vertical offset are advisory',async()=
     assert(issues.includes('icon-alignment')&&issues.includes('optical-padding'))
   })
 })
+
+test('hover reports the resized button even when a focused neighbor also moves',async()=>{
+  await withBrowser(async browser=>{
+    const page=await browser.newPage()
+    await page.setContent(`<style>button{padding:12px;margin:16px}#reserve:hover{padding:22px}</style>
+      <button id="dates">Dates</button><button id="reserve">Reserve</button>`)
+    await page.keyboard.press('Tab')
+    const before=await page.evaluate(controlSnapshot)
+    await page.locator('#reserve').hover()
+    await settle(page)
+    const findings=reviewTransition(before,await page.evaluate(controlSnapshot),['hover','#reserve'])
+    assert.deepEqual(findings.map(n=>n.location),['#reserve','#dates'])
+  })
+})
