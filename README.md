@@ -2,7 +2,7 @@
 
 Smoothie Design is a skill for Codex and Claude Code. Use it to build and test websites and apps, make editable PowerPoint slides, or animate a scene.
 
-Smoothie Design 3.4.0 · [Previous release, 3.3.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.3.0/smoothie-design-3.3.0.zip) · [Install](#install) · [Examples](#examples)
+Smoothie Design 3.4.0 · [Previous release, 3.3.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.3.0/smoothie-design-3.3.0.zip) · [Install](#install) · [Updates](#updates) · [Examples](#examples)
 
 The ZIP includes 12 examples you can run offline. Unzip it and open `gallery/index.html` in your browser. Each example includes its source code.
 
@@ -22,6 +22,23 @@ Copy the entire `smoothie-design` folder from the ZIP into the directory for you
 Start a new session and try this prompt.
 
 > Use Smoothie Design to make a copy of Rattle in my project. Add a mute button to each drum so I can silence the snare for a bar without erasing the pattern. Check that the WAV sounds like what I hear during playback.
+
+## Updates
+
+From 3.4.0 onward, say **“Update Smoothie Design”** in Codex or Claude Code. For a read-only check, say **“Check for Smoothie Design updates.”** The updater uses Python 3.9+ and the [official GitHub releases](https://github.com/smoothiebot/smoothie-design/releases/latest). It checks the ZIP against GitHub’s SHA-256 digest, looks for local edits and saves a backup before replacing files. Start a new session after an upgrade.
+
+**Already on 3.3.0?** Once 3.4.0 is published, extract the latest release ZIP separately. From the extracted `smoothie-design` folder, run the command for your installation once.
+
+```sh
+# Codex
+python3 -I -B scripts/update.py install --target ~/.agents/skills/smoothie-design
+# Claude Code
+python3 -I -B scripts/update.py install --target ~/.claude/skills/smoothie-design
+```
+
+If the apps share a linked folder, run it only once. Git users can update their clean main branch with `git pull --ff-only`. Without Python, move the old folder somewhere outside the skills directory and copy in the new one.
+
+**Notices are off by default.** Say “Turn on Smoothie Design update notices” for weekly checks when using the skill. Say “Turn off Smoothie Design update notices” to stop them. See [update commands and recovery](references/updates.md).
 
 ## Examples
 

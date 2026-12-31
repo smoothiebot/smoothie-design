@@ -1,11 +1,13 @@
 ---
 name: smoothie-design
-description: Use Smoothie Design to build or review websites, apps, dashboards, charts, games and 3D scenes. Design brand identities, campaigns, editorial layouts and editable PowerPoint slides. Animate scenes and export GIFs or video. Test interactions and accessibility, compare layouts, and diagnose blur, aliasing or flicker when resizing images or rendering motion.
+description: Use Smoothie Design to build or review websites, apps, dashboards, charts, games and 3D scenes. Design brand identities, campaigns, editorial layouts and editable PowerPoint slides. Animate scenes and export GIFs or video. Test interactions and accessibility, compare layouts, and diagnose blur, aliasing or flicker when resizing images or rendering motion. Check for updates, update or restore the Smoothie Design skill and manage its update notices.
 ---
 
 # Smoothie Design
 
 Start with the audience, their purpose, the material and the existing product or brand. For a clear brief, choose a strong direction and deliver it. Ask only about consequential gaps, required permission or changes in scope. Preserve security, privacy, authorization and review requirements. Keep client data, credentials and private assets out of shared examples.
+
+For requests to check, update or restore this skill or manage notices, follow [skill updates](references/updates.md). For design work, only if `~/.local/state/smoothie-design/notifications.json` exists, run `python3 -I -B scripts/update.py notice` from this skill once per session when available. Pass along any new version notice briefly. Skip failures and continue the work. Never install from a notice.
 
 ## Find the idea in the work
 

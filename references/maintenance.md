@@ -1,6 +1,6 @@
 # Maintaining Smoothie Design
 
-This directory is the source of truth. Codex discovers it as a personal agent skill. Claude Code can use a relative link from its personal skills directory. Keep one independently versioned copy with its own name and package lock. No upstream installer, updater or runtime lookup is needed. Copy the directory without `node_modules` to move it, keep the licenses, then run `npm ci --ignore-scripts` and `npm test` here with Node 20+, Chrome or Playwright Chromium, FFmpeg and FFprobe. The written references work even without those helpers.
+This directory is the source of truth. Codex discovers it as a personal agent skill. Claude Code can use a relative link from its personal skills directory. Keep one independently versioned copy with its own name and package lock. Design work runs offline by default. See [skill updates](updates.md) for optional release checks and recovery. Copy the directory without `node_modules` to move it, keep the licenses, then run `npm ci --ignore-scripts` and `npm test` here with Node 20+, Chrome or Playwright Chromium, FFmpeg and FFprobe. The written references work even without those helpers.
 
 ## Reuse boundary
 
@@ -15,6 +15,8 @@ For a recurring issue, add a short anonymized entry to [project lessons](lessons
 Following [OpenAI's prompting guidance](https://developers.openai.com/api/docs/guides/latest-model), test broad instruction changes one at a time against the same brief, inputs and reasoning settings. Preserve actual output contracts and technical limits. Check finished artifacts for specificity, accessibility, interaction correctness, unwanted branding and unnecessary interruptions. Compare a dense operational task with a public-facing creative one before treating a preference as general. Record failures as well as successes. Rerun structural checks and relevant renders after changes.
 
 ## Regression checks
+
+Run `python3 -I -B tests/update_test.py` for offline update and recovery tests. Package tracked files under one `smoothie-design/` root, including the updater. Keep `agents` and `node_modules` local. Match the package version, stable tag `vX.Y.Z` and release asset `smoothie-design-X.Y.Z.zip`. Keep published ZIPs available and unchanged. The updater uses both versions and their GitHub digests to distinguish installed files from local edits.
 
 Before release, install from the packaged lockfile with `npm ci --ignore-scripts`, then run `npm audit` and `npm test`. The scoped override keeps PptxGenJS 4.0.1 on a patched image-size version compatible with Node 20. When upgrading the exporter, check the resolved dependency with `npm ls image-size` and verify the PNG and JPEG export test before retiring the override.
 
