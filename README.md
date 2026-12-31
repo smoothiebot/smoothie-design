@@ -2,7 +2,7 @@
 
 Smoothie Design is a skill for Codex and Claude Code. Use it to build and test websites and apps, make editable PowerPoint slides, or animate a scene.
 
-Smoothie Design 3.4.0 · [Previous release, 3.3.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.3.0/smoothie-design-3.3.0.zip) · [Install](#install) · [Updates](#updates) · [Examples](#examples)
+[Download Smoothie Design 3.4.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.4.0/smoothie-design-3.4.0.zip) · [Install](#install) · [Updates](#updates) · [Examples](#examples)
 
 The ZIP includes 12 examples you can run offline. Unzip it and open `gallery/index.html` in your browser. Each example includes its source code.
 
@@ -27,7 +27,7 @@ Start a new session and try this prompt.
 
 From 3.4.0 onward, say **“Update Smoothie Design”** in Codex or Claude Code. For a read-only check, say **“Check for Smoothie Design updates.”** The updater uses Python 3.9+ and the [official GitHub releases](https://github.com/smoothiebot/smoothie-design/releases/latest). It checks the ZIP against GitHub’s SHA-256 digest, looks for local edits and saves a backup before replacing files. Start a new session after an upgrade.
 
-**Already on 3.3.0?** Once 3.4.0 is published, extract the latest release ZIP separately. From the extracted `smoothie-design` folder, run the command for your installation once.
+**Already on 3.3.0?** Download the [latest release ZIP](https://github.com/smoothiebot/smoothie-design/releases/latest) and extract it outside your skills directory. From the extracted `smoothie-design` folder, run the command for your installation once.
 
 ```sh
 # Codex
