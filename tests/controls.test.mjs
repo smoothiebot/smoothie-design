@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {withBrowser,settle} from '../scripts/browser.mjs'
-import {controlSnapshot,reviewTransition} from '../scripts/controls.mjs'
+import {controlSnapshot,reviewTransition,watchControls} from '../scripts/controls.mjs'
 
 test('Tab distinguishes visible, hidden, low-contrast and clipped focus. Hover detects a size change',async()=>{
   await withBrowser(async browser=>{
@@ -55,5 +55,23 @@ test('hover reports the resized button even when a focused neighbor also moves',
     await settle(page)
     const findings=reviewTransition(before,await page.evaluate(controlSnapshot),['hover','#reserve'])
     assert.deepEqual(findings.map(n=>n.location),['#reserve','#dates'])
+  })
+})
+
+test('A watched control can move briefly and settle. Scrolling makes a second comparison inconclusive.',async()=>{
+  await withBrowser(async browser=>{
+    const page=await browser.newPage()
+    await page.setContent('<button id="b">Next</button><div style="height:2000px"></div>')
+    const start=performance.now()
+    const watch=await watchControls(page,['#b'])
+    await page.locator('#b').evaluate(el=>el.style.translate='18px')
+    await watch.sample(0,start)
+    await page.locator('#b').evaluate(el=>el.style.translate='none')
+    const result=await watch.finish(start)
+    assert.equal(result.issues[0].code,'neighbor-shift')
+    assert.deepEqual(result.before.targets,result.samples.at(-1).targets)
+    const second=await watchControls(page,['#b'])
+    await page.evaluate(()=>scrollTo(0,60))
+    assert.equal((await second.finish(start)).issues[0].code,'neighbor-inconclusive')
   })
 })

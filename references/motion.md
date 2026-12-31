@@ -45,3 +45,25 @@ The MP4 exporter can take a local WAV, MP3, M4A, AAC, FLAC or Ogg independently 
 The helper verifies codec, dimensions, decoded frame count and duration. Watch the actual file at speed. Inspect the opening, intermediate states, each transition, last frame and loop boundary. For a quick sample use `ffmpeg -i "$VIDEO" -vf "fps=3,scale=360:-2,tile=3x3" "$OUT/sheet-%03d.png"` and target exact frames around cuts separately. Look for fallback fonts, unintended slivers, missing layers, overlay controls, tool marks and unwanted end cards. Check audio again after any conversion.
 
 Compare decoded sound transients to the intended frames near the beginning and end. Check on headphones and speakers where possible. Visual review or a matching duration alone cannot establish sync.
+
+## Interrupt a gesture
+
+Separate three moments. When does the outgoing control stop accepting input? Where does focus go? When do the last pixels disappear? Try moving outside before release, pointer cancellation, touch after hover and a keyboard reversal halfway through close. Keep one current panel. Resume from the visible pose when useful. Supersede old callbacks and stop idle work on hide or teardown. Return twice after changing orientation and loading fonts. Watch for stale pinned gaps or doubled listeners.
+
+For an award, let the surface acknowledge contact, identify the recipient on confirmation and settle on the new score. Give each effect a purpose, a region it can occupy and a stopping point. Can keyboard focus or a persistent touch callout reveal the same detail? Keep a readable still. Compare the moment of contact with the first frame a spectator could reasonably trust.
+
+## Plan around the material
+
+For a multi-source sequence, sketch a row per shot with its claim, asset and permission, safe crop, entry and exit, frame range and fallback. Inspect actual assets before fixing duration or composing the transition. Remove an unsupported claim when the needed evidence is missing. Try portrait, late fonts and loss of the most important image. Use named beats relative to one clock. Preserve the final hold after editing the opening.
+
+Count shared frames once. Two 60-frame shots with a 12-frame overlap run for 108 frames. A 12-frame overlay at a hard cut leaves 120. At 24 fps the final frames are 107 and 119. Keep captions tied to the source through trims and speed changes. Seek directly, backward and by playback to the same frame. Check the last complete word. See [cut checks](fidelity/artifact-detection.md).
+
+### Inspect a local cut
+
+For a trusted local MP4 or GIF, save a plan like the following. Shots are positive lengths in frames. Overlaps apply to successive joins. Omitted trailing joins are hard cuts. Keep at least one unshared frame in each shot. Overlay positions use the output timeline and do not change its length.
+
+```json
+{"shots":[60,60],"overlaps":[12],"overlays":[{"start":78,"frames":12}]}
+```
+
+Run `node scripts/cuts.mjs film.mp4 plan.json new-review-directory`. The destination must be new. FFprobe verifies the decoded frame count. FFmpeg extracts the first frame, neighborhoods of each boundary and the last two frames. Open index.html and check the actual pictures. frames.json lists zero-based indices and half-open shot ranges. Allow disk space for full-size PNGs. For variable frame rate sources the indices count presented frames. Use the source timestamps for timecode. Inspect captions and listen separately.

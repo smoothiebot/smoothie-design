@@ -88,3 +88,13 @@ An unexpected focus assertion fails the plan. The following observations prompt 
 - **icon-alignment** and **optical-padding** estimate single inline SVG bounds against a single text run. Glyph side bearings, strokes, masks and intentional offsets need visual judgment. **small-control** prompts a check of spacing, associated labels and effective target size. **control-shift** flags changed bounds around hover, activation and keyboard moves. Reordered lists and intentional expansion can trigger it.
 
 The checks sample the first 500 visible controls in the main document. Compare relevant states at phone and desktop sizes, including keyboard focus on an already selected item. Use a real device for touch reach.
+
+## Watch a neighbor
+
+Use the optional stable list on a moment to watch a specific control even when it never receives focus or hover. For example, a status between Save and Cancel may move Cancel before the pointer gets there.
+
+```json
+{"sizes":[[390,844],[1280,800]],"steps":[["click","#save"],["exact","#status","Saving…"]],"moments":[{"step":1,"at":[0,150],"stable":["#cancel"]}]}
+```
+
+Use 1–16 distinct CSS selectors in the top document. Give each one a single match. Compare the same element before the action, at each observed offset and after the normal settle step. The detailed report records geometry and elapsed times. Movement or resizing over one CSS pixel is advisory. Missing, duplicated, replaced or hidden targets and changed scroll or viewport make the comparison inconclusive. The stability entry in report.json uses [x, y, width, height] in CSS pixels. If a framework rebuilds the row, compare the logical control in the screenshots and check where focus went. Choose controls that should stay still. Leave intentional expansion out. Two animation frames and loaded fonts do not guarantee a completed transition. Include a late sample when needed.

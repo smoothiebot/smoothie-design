@@ -2,7 +2,7 @@
 
 Smoothie Design is a skill for Codex and Claude Code. Use it to build and test websites and apps, make editable PowerPoint slides, or animate a scene.
 
-[Download Smoothie Design 3.3.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.3.0/smoothie-design-3.3.0.zip) · [Install](#install) · [Examples](#examples)
+Smoothie Design 3.4.0 · [Previous release, 3.3.0 (ZIP)](https://github.com/smoothiebot/smoothie-design/releases/download/v3.3.0/smoothie-design-3.3.0.zip) · [Install](#install) · [Examples](#examples)
 
 The ZIP includes 12 examples you can run offline. Unzip it and open `gallery/index.html` in your browser. Each example includes its source code.
 
@@ -29,13 +29,13 @@ Start a new session and try this prompt.
 
 ![Caterwaul festival schedule with two saved sets and their overlaps marked on the other stages](gallery/images/caterwaul.png)
 
-Pick Patio Static and Polaroid Kid, then select Hot Wire Club. You’d miss the last 30 minutes of Patio Static and the first 10 minutes of Polaroid Kid. Caterwaul shows both conflicts before you change your picks. [View source](examples/caterwaul.html)
+Pick Patio Static and Polaroid Kid, then select Hot Wire Club. You’d miss the last 30 minutes of Patio Static and the first 10 minutes of Polaroid Kid. Stripes mark the overlaps. The switch replaces 100 minutes of saved music with 60. Undo switch restores both picks until the next edit or reload. [View source](examples/caterwaul.html)
 
 ### Impressions
 
 ![Two prints of Hokusai’s Great Wave aligned at Mount Fuji, with a pink sky on one side and a dark band on the other](gallery/images/impressions.png)
 
-Choose **Mount Fuji** and drag the divider across the summit. A dark band of ink appears behind the mountain in one print. Choose **Crew** for a closer look at the people in the boats. [View source](examples/impressions.html)
+Choose **Detail index** to scan paired crops. Select **Mount Fuji** and drag the divider across the summit. A dark band of ink appears behind the mountain in one print. Choose **Crew** for a closer look at the people in the boats. [View source](examples/impressions.html)
 
 Both prints come from the [Art Institute of Chicago’s public domain collection](references/studies.md).
 
@@ -59,6 +59,8 @@ node scripts/fidelity.mjs motion frame-10.png frame-11.png frame-12.png
 ```
 
 The report points to the area that changed most in the middle frame and then changed back. Watch that part of the clip to distinguish flicker from a passing object.
+
+To check whether an adjacent control moves during a save, add a [stable selector](references/verification.md) to a timed sample. To inspect the decoded pictures on either side of a video cut, try the [frame review tool](references/motion.md).
 
 Use trusted local files. Screenshots and reports can contain private information. Keep them out of the repository. [Design history](references/history.md) stays on your machine and updates only when you run the record command.
 

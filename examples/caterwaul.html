@@ -42,7 +42,19 @@ h3 i{width:1em;height:1em;background:var(--stage);border:1.5px solid}
 footer{display:flex;gap:8px 15px;justify-content:space-between;padding:16px 0 24px;align-items:baseline;font-size:15px}
 footer p{margin:0}
 footer button,dialog form button{text-decoration:underline;text-underline-offset:4px;font-weight:bold}
-dialog{color:inherit;border:3px solid;background:var(--paper);max-width:min(92%,460px);padding:24px;box-shadow:6px 6px var(--ink)}
+#change{display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:2px solid;padding:5px 0;font-size:15px}
+#back{flex:none;font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+dialog{color:inherit;border:3px solid;background:var(--paper);width:min(92%,490px);padding:clamp(14px,4vw,24px);box-shadow:6px 6px var(--ink)}
+dialog h2{font-size:clamp(25px,5vw,32px)}
+#detail{margin:10px 0 13px;line-height:1.32}
+#trade{font-weight:650;border-top:2px solid;padding-top:10px;margin:14px 0}
+#score{display:grid;gap:6px;font-size:14px;font-weight:bold}
+#score .row{display:flex;justify-content:space-between;gap:5px}
+#score .row span:last-child{white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}
+#score .bar{height:15px;background:var(--stage);border:1.5px solid;position:relative}
+#score .bar i{position:absolute;inset-block:0;background:repeating-linear-gradient(125deg,transparent 0 3px,currentColor 3px 5px)}
+#score small{font-size:13px;font-weight:500}
+@media(max-height:460px){#score{display:none}dialog{padding:12px}dialog button{margin-top:6px}}
 dialog::backdrop{background:#1212129e}
 dialog button{display:block;width:100%;margin-top:12px;text-align:center;font-weight:bold}
 #replace{border:2px solid;background:var(--lemon);padding:12px}
@@ -106,12 +118,15 @@ dialog button{display:block;width:100%;margin-top:12px;text-align:center;font-we
  <h2>Set times</h2><button id="all" aria-pressed="true">All acts</button>
  <button id="mine" aria-pressed="false">My sets <span id="count">0</span></button>
 </nav>
+<div id="change" hidden><strong></strong><button id="back">Undo switch</button></div>
 <div id="board"></div>
 <footer><p role="status">Pick a set to see what overlaps. All times are PM.</p><button id="reset" hidden>Clear picks</button></footer>
 </main>
-<dialog aria-labelledby="title" aria-describedby="detail">
+<dialog aria-labelledby="title" aria-describedby="detail trade">
  <h2 id="title">Time clash</h2>
  <p id="detail"></p>
+ <div id="score" aria-hidden="true"></div>
+ <p id="trade"></p>
  <button id="cancel" autofocus>Keep my picks</button>
  <button id="replace"></button>
 </dialog>
@@ -141,11 +156,47 @@ const node=(tag,txt='')=>{
  e.textContent=txt
  return e
 }
+function preview(i,conflict){
+ const [name,,from,to]=shows[i]
+ const removed=conflict.reduce((minutes,j)=>minutes+10*(shows[j][3]-shows[j][2]),0)
+ const duration=10*(to-from)
+ const affected=[...conflict].sort((a,b)=>shows[a][2]-shows[b][2])
+ const names=affected.map(j=>shows[j][0]).join(' and ')
+ $('#detail').textContent=affected.map(j=>name+' overlaps with '+shows[j][0]+' by '+overlap(shows[i],shows[j])+' minutes.').join(' ')
+ $('#trade').textContent='Remove '+names+' in full ('+removed+' min) and add '+name+' ('+duration+' min).'+
+   (selected.length>affected.length?' Other picks stay.':'')
+ const ids=[...affected,i]
+ const start=Math.min(...ids.map(j=>shows[j][2])),end=Math.max(...ids.map(j=>shows[j][3]))
+ const percent=value=>100*value+'%'
+ const score=$('#score')
+ score.replaceChildren()
+ for(const j of ids){
+  const [title,stage,a,b]=shows[j]
+  const row=node('div'),bar=node('div')
+  row.className='row'
+  row.append(node('span',(i===j?'+ ':'− ')+title),node('span',clock(a)+'–'+clock(b)))
+  bar.className='bar'
+  bar.style.setProperty('--stage','var(--stage'+stage+')')
+  bar.style.marginLeft=percent((a-start)/(end-start))
+  bar.style.width=percent((b-a)/(end-start))
+  if(i!==j){
+   const hatch=node('i')
+   hatch.style.left=percent((Math.max(a,from)-a)/(b-a))
+   hatch.style.width=percent(overlap(shows[i],shows[j])/10/(b-a))
+   bar.append(hatch)
+  }
+  score.append(row,bar)
+ }
+ score.append(node('small','Stripes mark the overlapping minutes. All times PM.'))
+}
+let switched
 function draw(message){
  const focus=document.activeElement.dataset.pick
  $('#all').setAttribute('aria-pressed',!planned)
  $('#mine').setAttribute('aria-pressed',planned)
  $('#count').textContent=selected.length
+ $('#change').hidden=!switched
+ if(switched)$('#change strong').textContent=shows[switched.id][0]+' added. '+switched.count+(switched.count===1?' set removed.':' sets removed.')+(stored?'':' Session only.')
  $('#reset').hidden=!selected.length&&!undo
  $('#reset').textContent=undo?'Undo clear':'Clear picks'
  board.classList.toggle('planned',planned)
@@ -186,11 +237,14 @@ function draw(message){
    if(saved)save(selected.filter(n=>n!==i),name+' removed.')
    else if(!conflict.length)save([...selected,i],name+' added.')
    else{
-    $('#detail').textContent=conflict.map(n=>name+' overlaps with '+shows[n][0]+' by '+overlap(shows[i],shows[n])+' minutes.').join(' ')
+    preview(i,conflict)
     $('#replace').textContent='Switch to '+name
     $('#replace').onclick=()=>{
      dialog.close()
-     save([...selected.filter(j=>!conflict.includes(j)),i],'Switched to '+name+'.')
+     save([...selected.filter(j=>!conflict.includes(j)),i],'Switched to '+name+'. Undo switch above the set times.',null,
+       {id:i,count:conflict.length,previous:selected,filter:planned})
+     $('#back').focus()
+     $('#back').scrollIntoView({block:'center'})
     }
     dialog.showModal()
    }
@@ -205,11 +259,20 @@ function draw(message){
  }
 }
 let undo
-function save(next,message,cleared=null){
+function save(next,message,cleared=null,switchInfo=null){
+ switched=switchInfo
  selected=next
  undo=cleared
- try{localStorage.setItem(key,JSON.stringify(next))}catch{stored=false}
+ try{localStorage.setItem(key,JSON.stringify(next));stored=true}catch{stored=false}
  draw(message)
+}
+$('#back').onclick=()=>{
+ const {id,previous,filter}=switched
+ planned=filter
+ save(previous,'Switch undone. Picks restored.')
+ const target=board.querySelector('[data-pick="'+id+'"]')
+ target.focus()
+ target.scrollIntoView({block:'center'})
 }
 $('#cancel').onclick=()=>dialog.close()
 $('#all').onclick=()=>{planned=false;draw('Pick a set to see what overlaps.')}

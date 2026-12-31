@@ -23,3 +23,7 @@ For editable slides, separate labels, leaders, data and illustration into meanin
 ## A return that earns the loop
 
 For an animated icon or GIF, define how the end state becomes the beginning. Match position, velocity and light across the seam, or use an intentional visual reset. Inspect the last few decoded frames next to the opening. Avoid looping a completion signal that suggests work is still pending.
+
+## Cut review and caption timing
+
+Use frame indices for a transition, a neighboring frame and the final hold. Count shared frames once. Let overlays keep the existing length. Check the [decoded pictures](../motion.md), especially after a trim or change of aspect ratio.

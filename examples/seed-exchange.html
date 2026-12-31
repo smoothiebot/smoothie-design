@@ -15,6 +15,8 @@ button:hover{background:#e6eee8}
 button.print{background:#133f30;color:white}
 button.print:hover{background:#1d5d46}
 input{display:block;margin-top:4px;width:100%;font-size:16px}
+#problem{margin:0 0 16px;font-weight:600;color:#92250c}
+#problem:empty{display:none}
 input:invalid{border-color:#b52209;background:#ffede8}
 #sheet{box-shadow:0 2px 12px #172a1b20}
 #sheet svg{display:block;width:100%;height:auto}
@@ -33,6 +35,7 @@ form,details{display:none}main{max-width:none}#sheet{box-shadow:none}#sheet svg{
 <button type="button" id="vector">Save SVG</button>
 <button class="print">Print / PDF</button>
 </form>
+<p id="problem" role="status"></p>
 <div id="sheet" aria-live="polite"></div>
 <details><summary>Stock table and printing notes</summary>
 <table><thead><tr><th scope="col">Variety</th><th scope="col">Packets left</th></tr></thead><tbody></tbody></table>
@@ -104,7 +107,21 @@ function packet(x,y,idx,c,s=1){
  return group('translate('+x+' '+y+') scale('+s+') rotate('+[-2,1,-1,3,-2,2,0][idx%7]+' 8 13)',shape,'class="packet"');
 }
 function typeset(){
- if(!form.checkValidity())return;
+ const bad=inputs.filter(el=>!el.validity.valid)
+ for(const el of inputs){
+  if(bad.includes(el)){
+   el.setAttribute('aria-invalid','true')
+   el.setAttribute('aria-describedby','problem')
+  }else{
+   el.removeAttribute('aria-invalid')
+   el.removeAttribute('aria-describedby')
+  }
+ }
+ const message=bad.length?'Enter a whole number from 0 to 9,999 for '+bad.map(el=>el.parentNode.textContent).join(' and ')+'. The sheet will update once all counts are valid.':''
+ if(get('#problem').textContent!==message)get('#problem').textContent=message
+ get('#sheet').hidden=!!bad.length
+ get('table').hidden=!!bad.length
+ if(bad.length)return;
  const rows=inputs.map(el=>({name:el.parentNode.textContent,qty:el.valueAsNumber})).sort((a,b)=>a.qty-b.qty);
  const total=rows.reduce((sum,row)=>sum+row.qty,0);
  const low=rows[0].qty,high=rows[3].qty,ties=rows.filter(d=>d.qty===low).length;

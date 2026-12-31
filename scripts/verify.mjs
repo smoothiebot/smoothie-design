@@ -3,7 +3,7 @@ import {join} from 'node:path'
 import axe from 'axe-core'
 import {contrast} from './contrast.mjs'
 import {digest,inventory} from './contracts.mjs'
-import {controlSnapshot,reviewTransition} from './controls.mjs'
+import {controlSnapshot,reviewTransition,watchControls} from './controls.mjs'
 import {observeDesign} from './signals.mjs'
 import {lookBack} from './history.mjs'
 import {inspect, session, settle, withBrowser} from './browser.mjs'
@@ -19,18 +19,20 @@ if(!Array.isArray(moments) || new Set(moments.map(m=>m?.step)).size!==moments.le
    moments.some(m=>!Number.isInteger(m?.step)||m.step<1||m.step>steps.length||
      !Array.isArray(m.at)||!m.at.length||m.at.length>16||
      m.at.some((t,i)=>!Number.isInteger(t)||t<0||t>10000||(i>0&&t<=m.at[i-1]))||
+     ('stable' in m&&(!Array.isArray(m.stable)||!m.stable.length||m.stable.length>16||
+       new Set(m.stable).size!==m.stable.length||m.stable.some(s=>typeof s!=='string'||!s.trim())))||
      (('moving' in m||'protect' in m)&&[m.moving,m.protect].some(x=>typeof x!=='string'||!x.trim()))))
-  throw Error('Each moment needs a unique step, 1 to 16 increasing times in ms (0–10000) and optionally both moving and protect selectors')
+  throw Error('Each moment needs a unique step, 1 to 16 increasing times in ms (0–10000) and optionally both moving and protect selectors or 1 to 16 distinct stable selectors')
 
 // Observe the real transition. Freezing the timeline or replaying the action could change the app.
-async function sampleTransition(page,plan,base){
-  const start=performance.now()
+async function sampleTransition(page,plan,base,start,watch){
   const frames=[]
   for(const target of plan.at){
     const delay=target-(performance.now()-start)
     if(delay>0)await page.waitForTimeout(delay)
     const shot=base+'-at-'+target+'.png'
     const from=Math.round(performance.now()-start)
+    if(watch)await watch.sample(target,start)
     const geometry=plan.moving?await page.evaluate(({moving,protect})=>{
       function boxes(selector){
         return Array.from(document.querySelectorAll(selector)).flatMap(el=>{
@@ -148,10 +150,13 @@ await withBrowser(async browser => {
       await open()
       if(ready)await page.locator(ready).waitFor({state:'visible'})
       for (stage = 0; stage <= steps.length; stage++) {
-        if (stage) await act(page,steps[stage-1])
         const moment=moments.find(m=>m.step===stage)
-        const frames=moment?await sampleTransition(page,moment,[width,height,stage].join('-')):[]
+        const watch=moment?.stable?await watchControls(page,moment.stable):null
+        if(stage)await act(page,steps[stage-1])
+        const start=performance.now()
+        const frames=moment?await sampleTransition(page,moment,[width,height,stage].join('-'),start,watch):[]
         await settle(page)
+        const stability=watch?await watch.finish(start):null
         const shot = [width,height,stage].join('-')+'.png'
         const rendered=await page.screenshot({path:join(out,shot),fullPage:true})
         const [wcag,contract,...checks]=await Promise.all([audit(page),inventory(page),...page.frames().map(inspect)])
@@ -160,6 +165,7 @@ await withBrowser(async browser => {
         const view={width,height,stage,shot,contract}
         const controls=await page.evaluate(controlSnapshot)
         const findings=stage?reviewTransition(previousControls,controls,steps[stage-1],previousShot,pixels?rendered:null):[]
+        if(stability)findings.push(...stability.issues)
         for(const item of findings){
           review.push(item.code+' '+item.location+' '+item.evidence)
           note({...item,stage},width)
@@ -188,7 +194,7 @@ await withBrowser(async browser => {
           if(frame.crossings)review.push(frame.shot+' check '+frame.crossings+' moving boxes over '+moment.protect)
           if(frame.protected===0)review.push(frame.shot+' no visible protected region for '+moment.protect)
         }
-        entry.states.push({shot,review,contrast:samples,...(frames.length?{frames}:{})})
+        entry.states.push({shot,review,contrast:samples,...(stability?{stability}:{}),...(frames.length?{frames}:{})})
       }
     } catch (e) {
       errors.push('Step '+stage+' '+e.message.slice(0,480))

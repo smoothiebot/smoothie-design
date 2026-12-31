@@ -46,3 +46,7 @@ For a concrete implementation see [distance field occlusion](https://dev.epicgam
 | Denoising, SVGF / Temporal Denoiser, NRD-style Denoising | Reproject compatible history and use local variance and scene guidance to preserve boundaries. Check the library's required motion, normal, depth and hit-distance conventions. | Test a camera cut, hair, particles and moving reflections. Reject invalid history and compare against a higher-sample reference. | Check the platform |
 
 See [acceleration structure guidance](https://developer.nvidia.com/blog/best-practices-for-using-nvidia-rtx-ray-tracing-updated/) and [NRD integration](https://github.com/NVIDIA-RTX/NRD). Sampling rays in a hand-written shader does not establish hardware acceleration.
+
+## An annotation that belongs to an object
+
+In Beacon, imagine naming the lamp. An object label should vanish when the tower blocks the lamp. A navigation instruction still belongs on screen. Choose among a screen overlay, a surface in perspective and geometry with depth. For a small number of labels, test a camera ray up to each anchor against simplified occluders on camera or object changes. Measure before adding more rays. Keep a named list for keyboard selection and a fallback without WebGL. Orbit behind the target, select from the list, resize, restore the scene and check the first reveal for stalls or a label attached to the wrong surface. Release obsolete scene resources.

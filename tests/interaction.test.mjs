@@ -90,3 +90,31 @@ test('A transient launch exit can recover without replaying the work',async t=>{
   assert.equal(actions,1)
   assert.equal(launch.mock.callCount(),5)
 })
+
+test('A watched neighbor can move without receiving focus. A fixed neighbor stays quiet.',()=>{
+  const body='<button id="save" onclick="document.querySelector(\'output\').style.width=\'85px\'">Save</button>'+
+    '<output style="display:inline-block;width:55px">Pending</output><button id="cancel">Cancel</button>'+
+    '<details><summary style="padding:14px">More</summary>Optional</details>'
+  const run=check(body,[['click','#save'],['click','summary']],'main.css',[[390,844],[1280,800]],
+    [{step:1,at:[0,80],stable:['#cancel','#save']},{step:2,at:[0],stable:['#cancel']}])
+  assert(run.ok,run.errors)
+  for(const {states} of run.results){
+    const {stability}=states[1]
+    assert.deepEqual(stability.issues.map(i=>[i.code,i.location]),[['neighbor-shift','#cancel']])
+    assert.match(stability.issues[0].evidence,/30.00 CSS px/)
+    assert.deepEqual(stability.samples.map(s=>s.phase),[0,80,'settled'])
+    assert(stability.samples.every(s=>s.from<=s.to))
+    assert.deepEqual(states[2].stability.issues,[])
+  }
+})
+
+test('Missing, ambiguous, hidden and replaced neighbors are inconclusive',()=>{
+  const body='<button onclick="const n=document.querySelector(\'#old\');n.replaceWith(n.cloneNode(true))">Change</button>'+
+    '<button id="old">Cancel</button><button hidden id="hidden">Retry</button>'
+  const run=check(body,[['click','button:first-of-type']],'main.css',[[390,844]],
+    [{step:1,at:[0],stable:['#missing','button','#hidden','#old']}])
+  assert(run.ok,run.errors)
+  const result=run.results[0].states[1].stability
+  assert.deepEqual(result.samples[0].targets.map(t=>t.reason),['missing','ambiguous','hidden','replaced'])
+  assert.equal(result.issues.filter(i=>i.code==='neighbor-inconclusive').length,4)
+})

@@ -126,3 +126,61 @@ export function reviewTransition(before,after,step,previous,current){
     'Compare the two captures. Check for a clear :focus-visible treatment on the actual surface, including selected and hovered states.')
   return notes
 }
+
+// Keep actual node identity outside the page's global scope. A replacement with
+// the same id or a document navigation cannot prove that a target stayed put.
+export async function watchControls(page,selectors){
+  const start=await page.evaluateHandle(list=>list.map(selector=>{
+    const matches=document.querySelectorAll(selector)
+    return matches.length===1?matches[0]:null
+  }),selectors)
+  const measure=async()=>{
+    try{
+      return await page.evaluate(({list,original})=>{
+        const viewport=[innerWidth,innerHeight,scrollX,scrollY]
+        const targets=list.map((selector,index)=>{
+          const nodes=document.querySelectorAll(selector),el=nodes[0]
+          if(nodes.length!==1)return {reason:nodes.length?'ambiguous':'missing'}
+          if(original[index]!==el)return {reason:'replaced'}
+          const {x,y,width,height}=el.getBoundingClientRect()
+          if(!width||!height||!el.checkVisibility({opacityProperty:true,visibilityProperty:true}))return {reason:'hidden'}
+          return {box:[x,y,width,height]}
+        })
+        return {viewport,targets}
+      },{list:selectors,original:start})
+    }catch(error){
+      if(!/context was destroyed|different context|context they were created|cannot find context|object with given id/i.test(error.message))throw error
+      return {targets:selectors.map(()=>({reason:'document changed'}))}
+    }
+  }
+  const before=await measure(),samples=[]
+  return {
+    async sample(phase,origin){
+      const from=Math.round(performance.now()-origin)
+      samples.push({phase,from,...await measure(),to:Math.round(performance.now()-origin)})
+    },
+    async finish(origin){
+      try{await this.sample('settled',origin)}finally{await start.dispose()}
+      const issues=[]
+      for(const [i,location] of selectors.entries()){
+        const anchor=before.targets[i]
+        let peak=0,when,uncertain
+        for(const sample of samples){
+          const target=sample.targets[i]
+          const reason=anchor.reason||target.reason||
+            (sample.viewport.some((v,j)=>v!==before.viewport[j])?'scroll or viewport changed':null)
+          if(reason){uncertain??=reason;continue}
+          const delta=Math.max(...target.box.map((v,j)=>Math.abs(v-anchor.box[j])))
+          if(delta>peak){peak=delta;when=sample.from}
+        }
+        if(peak>1)issues.push({level:'review',location,code:'neighbor-shift',
+          evidence:'Largest change in x, y, width or height was '+peak.toFixed(2)+' CSS px at '+when+' ms',
+          tryNext:'Inspect the adjacent target during feedback. Reserve room for the longest state.'})
+        if(uncertain)issues.push({level:'review',location,code:'neighbor-inconclusive',
+          evidence:'No reliable comparison for at least one sample ('+uncertain+')',
+          tryNext:'Use one visible, persistent element and hold viewport and scroll position constant.'})
+      }
+      return {selectors,before,samples,issues}
+    }
+  }
+}

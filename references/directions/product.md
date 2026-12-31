@@ -23,3 +23,15 @@ For multi-step applications, let the user's own previous decisions form a small 
 ## Compare by changing one variable
 
 For calculators or planning tools, hold the subject still and show the effect of a single adjustment in the same units. A shipping quote could reveal which parcel crossed a price boundary. Keep all material assumptions visible. Avoid a slider when precision entry is the real task.
+
+## Changing numbers and interrupted actions
+
+When a selection changes totals, hold the unit and the next target still. Compare the prior state, the promise during the transition and the committed value. Try a stale response, double input and a failed retry. See [numbers](../data.md), [controls](../product.md) and [motion](../motion.md).
+
+## Replacement and undo
+
+Show the whole cost of a swap. A conflict of minutes can displace hours of work. Check one overlap, two, adjacent boundaries and the return trip under a filter. Compare the [festival planner](../../examples/caterwaul.html) with [interaction checks](../verification.md).
+
+## Index, disclosure or carousel
+
+Keep comparison labels aligned when opening a detail. Choose a strip only if physical sequence matters. Preserve item identity, focus and a way back through resizing. See [product work](../product.md).

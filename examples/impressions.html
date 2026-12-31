@@ -41,7 +41,22 @@ input::-moz-range-thumb{width:1px;height:48px;border:none}
 .legend{font:14px/1.4 'Courier New',monospace;letter-spacing:.01em;margin-top:15px}
 .legend b{color:var(--red)}
 .tools{margin-top:18px;border-top:1px solid;gap:12px;padding:10px 0 4px;flex-wrap:wrap}
-.tools strong{font:italic 24px Georgia,serif;letter-spacing:-.045em}
+#index{font:italic 24px Georgia,serif;letter-spacing:-.045em;text-decoration:underline;text-decoration-thickness:1px}
+#catalog{width:min(94%,680px);padding:clamp(14px,3vw,28px)}
+#catalog form{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#catalog p{margin:0 0 16px}
+#plates button{display:grid;width:100%;grid-template-columns:1fr 1fr 1.2fr;gap:10px;align-items:center;text-align:left;text-decoration:none;border-top:1px solid;padding:10px 0;line-height:1.2}
+#plates [aria-current=true]{color:var(--red)}
+#plates [aria-current=true] strong:after{content:' ✓'}
+#plates strong{font:normal clamp(16px,2vw,22px) Georgia,serif;display:block;margin-bottom:4px}
+#plates .crop{position:relative;aspect-ratio:1.5;overflow:hidden}
+#plates img{width:100%;height:100%;display:block;transform:translate(var(--x),var(--y)) scale(var(--scale)) scale(1.04,1.068)}
+#plates .crop:nth-child(2) img{transform:translate(var(--x),var(--y)) scale(var(--scale)) translate(.72%,1.89%) rotate(-.22deg) scale(1.04,1.077)}
+@media(max-width:520px){
+ #plates button{grid-template-columns:1fr 1fr;gap:6px}
+ #plates .label{grid-column:1/-1}
+ #plates strong{display:inline;margin-right:8px}
+}
 .zoom{gap:clamp(12px,2vw,32px)}
 .zoom button{font-weight:500;position:relative}
 .zoom button[aria-pressed=true]{color:var(--red)}
@@ -64,7 +79,7 @@ dialog a{display:block;padding:10px 0}
  figure{width:100%}.legend{font-size:12px;margin-top:9px}
  #handle span{width:38px;height:38px}
  .note{padding:3px 0 0;max-width:none;width:100%}.note p{font-size:16px}.note h2{font-size:25px}
- .tools{margin-top:18px;gap:2px}.zoom{width:100%;gap:4px}.zoom button{font-size:clamp(13px,3.85vw,18px)}.tools strong{font-size:20px}
+ .tools{margin-top:18px;gap:2px}.zoom{width:100%;gap:4px}.zoom button{font-size:clamp(13px,3.85vw,18px)}#index{font-size:20px}
  footer{font-size:13px}
 }
 </style>
@@ -92,13 +107,18 @@ dialog a{display:block;padding:10px 0}
  <section class="note" aria-live="polite"><h2>Two impressions</h2><p id="how">Drag the line across the sky. Watch the pink sky give way to a dark band behind Fuji.</p></section>
 </main>
 <div class="tools">
- <strong>Look closer</strong>
+ <button id="index" aria-haspopup="dialog">Detail index</button>
  <div class="zoom" role="group" aria-label="Magnify a detail">
   <button aria-pressed="true">Full print</button><button aria-pressed="false">Foam</button><button aria-pressed="false">Mount Fuji</button><button aria-pressed="false">Crew</button>
  </div>
 </div>
 <footer><span>Thirty-Six Views of Mount Fuji</span><span>Color woodblock prints · Art Institute of Chicago</span></footer>
-<dialog aria-labelledby="title">
+<template><dialog id="catalog" aria-labelledby="list-title">
+ <form method="dialog"><h2 id="list-title">Marks in the ink</h2><button autofocus>Close</button></form>
+ <p>Print A on the left, B on the right. Choose a pair to compare it with the divider.</p>
+ <div id="plates"></div>
+</dialog></template>
+<dialog id="sources" aria-labelledby="title">
  <h2 id="title">Under the Wave off Kanagawa</h2>
  <p>Katsushika Hokusai, 1830–33. Two impressions from the Clarence Buckingham Collection at the Art Institute of Chicago.</p>
  <p>The numbers identify the museum objects. The scans are aligned for comparison and the edges are cropped. Open either scan to see the full sheet.</p>
@@ -111,8 +131,8 @@ const frame=document.querySelector('#window'), slider=document.querySelector('in
 const views=[
  ['50% 50%',1,'Two impressions',document.querySelector('#how').textContent],
  ['39% 14%',2.45,'At the crest','Follow the hooks of foam against the sky. Slide between the prints to see how much of each fine outline survives.'],
- ['69% 70%',2.6,'The distant peak','Watch the snow on Fuji as you slide. The dark strip behind it gives the mountain a sharper edge in print A.'],
- ['76% 85%',2.65,'Below the wave','Find the row of bent backs in the long boat. Compare the pale blue on the coats with the blue immediately below the hull.']
+ ['69% 76%',4.2,'The distant peak','Watch the snow on Fuji as you slide. The dark strip behind it gives the mountain a sharper edge in print A.'],
+ ['92% 68%',5.25,'Below the wave','Find the row of bent backs in the long boat. Compare the pale blue on the coats with the blue immediately below the hull.']
 ]
 function reveal(){
  frame.style.setProperty('--split',slider.value+'%')
@@ -130,7 +150,47 @@ buttons.forEach((b,i)=>b.onclick=()=>{
  document.querySelector('section h2').textContent=title
  document.querySelector('#how').textContent=detail
 })
-document.querySelector('#records').onclick=()=>document.querySelector('dialog').showModal()
+const catalog=document.querySelector('template').content.querySelector('#catalog')
+const clues=['Compare the skies','Look for fine hooks','Find the dark band','Follow the blue coats']
+let plates
+function buildIndex(){return views.map(([point,scale],i)=>{
+ const row=document.createElement('button')
+ const [x,y]=point.split(' ').map(parseFloat)
+ for(const scan of frame.querySelectorAll('.print')){
+  const crop=document.createElement('span')
+  crop.className='crop'
+  crop.setAttribute('aria-hidden','true')
+  crop.style.setProperty('--x',(1-scale)*(x-50)+'%')
+  crop.style.setProperty('--y',(1-scale)*(y-50)+'%')
+  crop.style.setProperty('--scale',scale)
+  const image=scan.querySelector('img').cloneNode()
+  image.alt=''
+  crop.append(image)
+  row.append(crop)
+ }
+ const label=document.createElement('span'),title=document.createElement('strong')
+ label.className='label'
+ title.textContent=buttons[i].textContent
+ label.append(title,clues[i])
+ row.append(label)
+ row.onclick=()=>{
+  catalog.close()
+  buttons[i].click()
+  slider.focus()
+  frame.scrollIntoView({block:'center'})
+ }
+ catalog.querySelector('#plates').append(row)
+ return row
+})}
+document.querySelector('#index').onclick=()=>{
+ if(!catalog.isConnected)document.body.append(catalog)
+ plates??=buildIndex()
+ const selected=plates.findIndex((_,i)=>buttons[i].getAttribute('aria-pressed')==='true')
+ plates.forEach((row,i)=>row.setAttribute('aria-current',i===selected))
+ catalog.showModal()
+ plates[selected].focus()
+}
+document.querySelector('#records').onclick=()=>document.querySelector('#sources').showModal()
 reveal()
 </script>
 </body>

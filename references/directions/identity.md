@@ -23,3 +23,11 @@ For a walking tour, use the changes of direction, thresholds or views of the rea
 ## A voice with no pictures
 
 For a reading series, word choice and phrasing can carry the identity. Try a typographic broadside with line breaks paced like the speaker, punctuated by the actual time and room. Check the words at a glance. Stay inside the rights to the text. If visitors need to recognize a location, give them a literal image too.
+
+## A detail that settles the choice
+
+Try the outline, the contact point and the working detail. Which view settles the visitor’s question? Let the caption supply one fact the picture cannot. Match the crop to that fact on a short phone. A print buyer may need the full sheet edge, a student the patch of sky behind a summit. If both matter, keep a route between them.
+
+## Borrow a relationship
+
+Describe a useful relationship in the reference, close it and build from this material. A list can keep years aligned while opening one object. A word can part where real doors part. An illustration can reflect actual opening hours. Give the audience a reason to explore and a plain route to the same information. Try the same flourish during an urgent action. If it gets in the way, leave it with the invitation. Deliberately change the subject and ask which part would have to be redrawn.

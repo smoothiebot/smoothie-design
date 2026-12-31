@@ -30,3 +30,9 @@ Use matching dimensions for comparisons. The tool accepts single-frame, non-inte
 | Blocks or bands appear only in playback | [Quantization and encoding](export-quality.md) |
 
 For browser states and interactive comparisons use the [existing comparison viewer](../verification.md).
+
+## Cuts, captions and the last readable frame
+
+Inspect the decoded frame before a cut, the first incoming frame, its neighbor and the end of any overlap. Compare the last frame with a slightly earlier hold. Is a caption still covered after movement stops? Separate clipping at an edge, overlap in geometry and actual loss of ink. A single uncovered frame can flash through translucent layers. Use an opaque backing for an opaque delivery. For alpha, inspect against both light and dark.
+
+For a repeatable trial, insert one bad frame at a known cut in a disposable copy and check that the sampling plan includes it. No sparse set proves the rest clean. Review at speed too.

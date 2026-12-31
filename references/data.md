@@ -20,3 +20,9 @@ The [seed exchange proof](../examples/seed-exchange.html) lets volunteers edit c
 In an operational view the best next step can depend on what it would cost another person, place or item. Read across the alternatives before committing. Can the operator see which option puts something else at risk and by how much? A quiet consequence by the relevant action can prevent a mistake that a large alert reports too late. Keep an unresolved blocker separate from a computed conflict. Show assumptions or uncertainty when a forecast depends on them.
 
 Try a reversible change under a filter. Verify the affected rows, selected item, availability and totals from a single source of truth. Repeat after reload. Undo should restore the facts and leave the operator oriented even when the row changes sections. In a read-only retrospective, historical outcomes may matter far more than speculative alternatives.
+
+## A changing number
+
+Keep one committed value. Derive the label, visual marks, accessible text and export from it. Format the whole number with the target locale. If animating individual digits helps track place value, use the formatter’s parts, anchor digits by their place relative to the decimal and let the sign, separators and unit keep their meaning. Expose the complete number once. Announce a meaningful change rather than every frame.
+
+Try 999 → 1,000, −1 → 0, unknown → 0 and 00:59 → 01:00. Compare two locales and a second update before the first finishes. Keep the unit, baseline and neighboring controls steady. Prefer an immediate change where a passing value might be mistaken for a ruling, fare or destination. Check the still, reduced-motion and printed versions.

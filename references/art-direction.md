@@ -19,6 +19,8 @@ For an image collection, inspect each original at small and large scale. Find th
 
 Try removing the introduction in a temporary proof. Does the first encounter get sharper? A headline, an illustration and a second version of the same image can spend a whole phone screen before a visitor meets the work. Keep an opening worth lingering on. Keep a route from browsing to close inspection and back that restores place.
 
+If an index is starting to look familiar, try the material as the opening action in a rough proof. Could a visitor change a single input to discover how two things differ? Compare that with the ordinary index for someone who already knows the name or time. Keep the better route for this audience. An aligned list can be exactly right. See [cropping and relationships](directions/identity.md).
+
 ## Make or source
 
 Draw or commission an original asset when a specific diagram, motif or photograph would help. For real people, venues, quotations, products or results, use verified, permitted sources. Keep private asset indexes in their authorized private location. When a missing asset matters, request it or identify a temporary stand-in in the draft. Never present invented evidence as fact. Check use rights for fonts, media and redistribution. Choose a clean alternative if a source requires promotional marks on the work. Keep any required notices with the relevant source.

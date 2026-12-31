@@ -21,3 +21,7 @@ In a short presentation comparison an illustration was memorable but competed wi
 ## Check an outcome from the other side
 
 In a two-party interaction, a large identical confirmation appeared for either recipient. The smaller label was correct, yet the two resulting states were easy to confuse. Compare them with sound off and before reading the fine print. Put the recipient next to the change. If a single person owns every result, there may be no ambiguity to resolve.
+
+## Check the neighbors of changing copy
+
+In a three-option dispatch trial, a more informative preview displaced Cancel in every tested layout. On a phone the explanation wrapped. At a desk the newly enabled primary action became wider. The assignment, reload and undo tests still passed. Keep the action row stable across states, allow for the longest plausible explanation and check the neighboring button before and after a selection. Look for DOM replacement as well as movement. A deliberate navigation or a transition into a full editor may legitimately move the controls.

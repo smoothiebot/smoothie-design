@@ -61,3 +61,7 @@ The camera keeps the courier at the same horizontal position. The ground, nearer
 | Adaptive Music, Dynamic Mixing, Ambient Soundscapes | Align music changes with a phrase, duck competing layers during speech and build a bed with a specific location. | Test quiet and busy moments, loop boundaries, mute, pause, seek and recovery after losing focus. Respect playback restrictions and use licensed or original audio. | Art direction |
 
 See [Web Audio concepts](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Basic_concepts_behind_Web_Audio_API) and [panning models](https://developer.mozilla.org/en-US/docs/Web/API/PannerNode/panningModel). For measured cue timing and final delivery use the [motion guide](../motion.md).
+
+## The first misunderstanding
+
+Before arranging a HUD, separate what the player must know before input, at contact and during recovery. Decide which cue wins when two arrive together. In Hare Mail try early press, held press, mute, pause, resume and untimed play. Record the predicted action, observed input, result and first point of confusion. Could an early jump mean the window was too short or that the obstacle looked nearer than it was? Vary one cue. Keep a contrary observation. Automated input measures behavior of the program. Understanding needs a player.

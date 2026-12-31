@@ -1,6 +1,6 @@
 # Product work
 
-Trace one real job through the current code and interface. Find the route, data source, affordance, state change and way back. Match the host product’s navigation, terminology and component behavior. For a new product, choose where people spend time. A scheduling tool might open on the contested hour rather than a generic overview.
+Trace one real job through the current code and interface. Find the route, data source, affordance, state change and way back. Match the host product’s navigation, terminology and component behavior. For a new product, choose where people spend time. A scheduling tool might open on the contested hour. For a choice with consequences, try the swap and the failed retry below before polishing the resting state.
 
 ## Browsing and choosing
 
@@ -63,3 +63,23 @@ Give a brief glance the same care as a long read. Compare two consequential outc
 On a short screen try the first decision without scrolling, then look again after the controls expand. Check what is lost to cropping and which evidence needs to stay together. Some stories benefit from a slow reveal. A time-critical action rarely does.
 
 For a [working dashboard](data.md), look one move ahead. Keep the alternative that is about to become unavailable legible at the point of commitment. Show a credible consequence in context when it could change the choice. Reserve confirmation for genuine risk or required permission. Check the selected item, dependent state and focus after undo.
+
+## Before a swap
+
+Point to what leaves as well as what arrives. A small conflict can displace a whole item. Show both quantities before the choice, including any unaffected work that stays. For instance, a two-minute overlap might remove an entire appointment. Make the unit and the scope unmistakable. After the swap, put a useful reversal near the change. Specify what ends the undo window. Restore the facts, the filter and a useful focus target, even if a row disappears. Try two touching intervals, one minute of overlap, multiple conflicts, a later edit and a reload.
+
+## One field, one explanation
+
+Take one familiar field from the host. Style its group from the same error that sets aria-invalid on the input. Connect the visible reason with aria-describedby, coalesce duplicates and retain the draft. On submit take the reader to the first unresolved problem. A unit suffix can focus its field. A button inside that suffix should still perform its own action. Fix one of two errors. Does the other explanation survive? Check names and announcements separately from pixels.
+
+During a save, block duplicate commits at once. If a spinner would flash, delay the spinner alone. Give all known button labels a shared space, e.g. overlapping grid cells with inactive labels hidden via visibility. Let long translations wrap. Reserve a separate place for unbounded errors. Measure the nearest alternative before and after the status changes. If it shifts, check both axes. Does enabling a button change its width? Can the longest consequence wrap above the controls? Reserve space for the explanation or anchor the actions beside it. Preserve the same focused node. See the [dispatch trial](lessons.md). Try a failed save, retry and two quick copies. An earlier timer or late response must never overwrite the newer result. See [watching a neighbor](verification.md).
+
+## From index to detail and back
+
+Let a detail grow from a stable identifier. Keep the date, title or thumbnail in register and preserve the next likely target. If that would move an urgent action, show the detail alongside. Test a long title, touch without hover, interruption and Escape. A tap on a clearly labeled action should do its job immediately. Give preview a distinct affordance when a tap could also commit.
+
+For a strip, remember the item by identity through filtering and resize. Provide keys, touch and direct selection. A drag across a link must not also open it. Tab from the last visible item, resize from three to one and return. Keep focus visible. Stop automatic movement on interaction and avoid advancing a comparison. Where alignment matters more than sequence, try a shared scale or divider instead.
+
+## Symbols in context
+
+At 16 and 24 px compare a thin arrow, a solid triangle and a status mark with text and alone. Compare ordinary and constant strokes. Name the control once. Hide redundant decoration from assistive technology. Describe meaningful standalone images. Try forced colors and a mixed-script title with an isolated Latin identifier. Mirror directional navigation where appropriate. Check the meaning of playback symbols, digits and diagrams individually.

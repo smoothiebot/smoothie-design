@@ -21,3 +21,9 @@ Pick a test that could disprove the current direction.
 Lead with the biggest consequence. Tie each finding to a screen, location, time or state, describe the observed effect and propose the smallest useful experiment. Include what to preserve. Distinguish a reproducible defect, a hypothesis about the audience and a matter of taste. Retest after changes. Use [comparison tools](verification.md) to inspect the same content side by side. Avoid scoring originality by counting warnings.
 
 For example, a visually quiet timetable might feel refined at a desk yet lose its destination names on a platform display. Start by measuring those names from the reading distance. Enlarging the names may help more than raising contrast everywhere. Keep the operator’s dense desktop view if that proves useful.
+
+## Check the promise
+
+Read one region at a time. Which detail earns a closer look? What stays comparable? Which control changes the work? What does the new state promise? Test the weakest answer. A beautiful opening may conceal a price needed to choose. A saved mark implies a later visit can recover the record. Try the return trip. With a still image alone, leave persistence unverified.
+
+For a suspected inconsistency, trace one sibling to its source and look for a justified exception. An unusual row might be the only active cue. Try normalizing it in both themes. Keep the exception if the status becomes harder to find. Fix a shared owner only when the defect is shared. On a public page check the actual title, preview image, link destination and indexing intent. Skip publication checks on private tools.
